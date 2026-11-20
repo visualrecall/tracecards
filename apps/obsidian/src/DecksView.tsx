@@ -31,8 +31,10 @@ export class DecksView extends ItemView {
     return "Decks";
   }
 
+  // The Tracecards mark, as on the ribbon button that opens Tracecards, so the panel's tab in the
+  // sidebar is plainly Tracecards' own.
   override getIcon(): string {
-    return ICONS.deck;
+    return ICONS.tracecards;
   }
 
   override async onOpen(): Promise<void> {

@@ -168,7 +168,7 @@ Wikilinks to them are resolved the way Obsidian resolves them: a bare file name 
 - Keep unknown frontmatter fields, with their order and values. Users and other Obsidian plugins add their own.
 - When only the frontmatter changes, leave the body byte-for-byte unchanged, and the other way round.
 - Write atomically: write to a temporary file whose name starts with `.` in the same folder, then rename it over the original.
-- Deleting a card or deck moves it to the system trash. Implementations never delete files permanently, apart from waiting versions once their conflict is resolved (see [Resolving a conflict](#resolving-a-conflict)).
+- Deleting a card or deck moves it to the system trash. Where the system has none for the vault's folder, as on iPhone and iPad, it moves to `.trash/` at the vault root instead, as Obsidian's own trash does: under its own name, or with ` 2`, ` 3` and so on added when that name is taken there. Implementations never delete files permanently, apart from waiting versions once their conflict is resolved (see [Resolving a conflict](#resolving-a-conflict)).
 - New files are UTF-8 without a BOM, with LF line endings. Edited files keep their existing line endings.
 
 ## Not stored in the vault

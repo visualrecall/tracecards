@@ -25,6 +25,14 @@ interface Visit {
   eState: Record<string, unknown>;
 }
 
+/** Where the modal was when a link took the user out of it, so it can open there again. */
+export interface CardResume {
+  /** Where the card shown's note was scrolled to. */
+  eState: Record<string, unknown>;
+  /** The cards Back goes to, the last one first. */
+  history: Visit[];
+}
+
 /**
  * Shows a card in a modal: its note beside the card face. The note is in a real Obsidian leaf, so
  * the user's editor, settings, vim mode and plugins all apply. Links to other cards open them in
@@ -51,9 +59,11 @@ export class CardModal extends Modal {
     private readonly store: VaultStore,
     private readonly recent: RecentCards,
     private file: TFile,
+    private readonly resume?: CardResume,
   ) {
     super(app);
     this.path = new ValueStore(store.relativePath(file.path));
+    if (resume) this.history.push(...resume.history);
     // Obsidian handles keys before the editor does, so Modal's own Esc would close the modal even
     // when vim needs Esc to leave insert mode. This scope leaves Esc to vim then, as Obsidian's
     // own embedded editors do. Like Modal's scope, it has no parent, so app hotkeys are off while
@@ -72,11 +82,14 @@ export class CardModal extends Modal {
     this.containerEl.addClass("tracecards-card-modal");
     try {
       this.leaf = createDetachedLeaf(this.app);
-      await this.leaf.setViewState({
-        type: "markdown",
-        state: { file: this.file.path, mode: "source", source: false },
-        active: false,
-      });
+      await this.leaf.setViewState(
+        {
+          type: "markdown",
+          state: { file: this.file.path, mode: "source", source: false },
+          active: false,
+        },
+        this.resume?.eState,
+      );
     } catch (error) {
       console.error("tracecards: couldn't show the note in the card modal", error);
       this.close();
@@ -164,8 +177,9 @@ export class CardModal extends Modal {
 
   /**
    * Opens a card the note links to in the modal. Other notes open in a new tab,
-   * as do links opened with Cmd/Ctrl-click and the like, and the modal closes. A note that doesn't
-   * exist yet is made where Obsidian would make it, and opens here if that makes it a card.
+   * as do links opened with Cmd/Ctrl-click and the like, and the modal closes. It opens again,
+   * as it was, when the tab it was opened from is next shown. A note that doesn't exist yet is
+   * made where Obsidian would make it, and opens here if that makes it a card.
    */
   private async followLink(link: FollowedLink): Promise<void> {
     const leaf = this.leaf;
@@ -174,8 +188,17 @@ export class CardModal extends Modal {
     let target = this.app.metadataCache.getFirstLinkpathDest(path, link.sourcePath);
     if (!target && !link.newLeaf) target = await this.newCard(path, link.sourcePath);
     if (link.newLeaf || !target || !this.store.isCard(target.path)) {
+      // The tab behind the modal, taken before the link opens another.
+      const from = this.app.workspace.getMostRecentLeaf();
+      const resume: CardResume = {
+        eState: leaf.view.getEphemeralState(),
+        history: [...this.history],
+      };
+      const file = this.file;
       this.close();
-      return link.open(link.newLeaf || "tab");
+      await link.open(link.newLeaf || "tab");
+      if (from) this.host.resumeOnReturn(from, file, resume);
+      return;
     }
 
     const visit: Visit = { file: this.file, eState: leaf.view.getEphemeralState() };

@@ -134,6 +134,7 @@ export default class TracecardsPlugin extends Plugin {
       this.registerEvent(
         this.app.workspace.on("active-leaf-change", (leaf) => this.sidebar.follow(leaf)),
       );
+      this.registerEvent(this.app.workspace.on("active-leaf-change", this.host.onActiveLeafChange));
       void this.updates.start();
       this.register(this.updatePrompts.start());
       // What's new shows in Tracecards: now, if it's open, or else when it's next opened.

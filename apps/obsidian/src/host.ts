@@ -32,10 +32,13 @@ import {
   Platform,
   requestUrl,
   setIcon,
+  type TFile,
+  type WorkspaceLeaf,
 } from "obsidian";
 import { VaultActions } from "./actions";
 import { CardFormModal } from "./CardFormModal";
-import { CardModal } from "./CardModal";
+import { type CardResume, CardModal } from "./CardModal";
+import { GRID_VIEW_TYPE } from "./GridView";
 import { PrintModal } from "./PrintModal";
 import { ObsidianPrinting } from "./printing";
 import { SheetModal } from "./SheetModal";
@@ -51,6 +54,7 @@ const IMAGE_EXTENSIONS = new Set(["avif", "bmp", "gif", "jpeg", "jpg", "png", "s
 export class ObsidianHost implements Host {
   private readonly actions: VaultActions;
   readonly printing: ObsidianPrinting;
+  private resume: { leaf: WorkspaceLeaf; file: TFile; card: CardResume } | null = null;
 
   constructor(
     private readonly app: App,
@@ -83,10 +87,31 @@ export class ObsidianHost implements Host {
   readonly openCard = (card: Card, event?: MouseEvent | KeyboardEvent): void => {
     const file = this.app.vault.getFileByPath(this.store.vaultPath(card.path));
     if (!file) return;
+    this.resume = null;
     this.recent.add(file.path);
     const paneType = Keymap.isModEvent(event);
     if (paneType) void this.app.workspace.getLeaf(paneType).openFile(file);
     else new CardModal(this.app, this, this.store, this.recent, file).open();
+  };
+
+  /**
+   * Remembers a card whose modal closed because a link in it opened a note in another tab, so it
+   * opens again, as it was, when the Tracecards tab it was opened from is shown again. Only the
+   * last such card, and only until another card is opened.
+   */
+  resumeOnReturn(leaf: WorkspaceLeaf, file: TFile, card: CardResume): void {
+    this.resume = leaf.view.getViewType() === GRID_VIEW_TYPE ? { leaf, file, card } : null;
+  }
+
+  /** Opens the remembered card again when its Tracecards tab becomes the active one. */
+  readonly onActiveLeafChange = (leaf: WorkspaceLeaf | null): void => {
+    const resume = this.resume;
+    if (!resume || leaf !== resume.leaf) return;
+    this.resume = null;
+    // Not if it was renamed into a place that isn't a card, or deleted, meanwhile.
+    if (this.app.vault.getFileByPath(resume.file.path) !== resume.file) return;
+    if (!this.store.isCard(resume.file.path)) return;
+    new CardModal(this.app, this, this.store, this.recent, resume.file, resume.card).open();
   };
 
   readonly setIcon = (element: HTMLElement, icon: string): void => {

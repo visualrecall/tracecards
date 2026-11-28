@@ -7,10 +7,14 @@ import {
   type Saved,
 } from "@tracecards/core";
 import {
+  DEFAULT_GENERATE_SETTINGS,
   DEFAULT_TITLE_CASE,
   FACE_THEMES,
   type FaceTheme,
   GAMECRAFTER_KEY_PAGE,
+  GEMINI_KEY_PAGE,
+  type GenerateSettings,
+  parseGenerateSettings,
   PIXABAY_KEY_PAGE,
   TITLE_CASES,
   type TitleCase,
@@ -58,6 +62,10 @@ export interface Settings {
    * for none. The key itself stays on the device; only its name is in the synced settings.
    */
   pixabayKey: string;
+  /** The name of the secret that holds the Gemini API key, for Generate, or "" for none. */
+  geminiKey: string;
+  /** What the card form's Generate last used, for the next card. */
+  generate: GenerateSettings;
   /**
    * The user's Game Crafter public key. It isn't secret (it's in the sign-in link), so it's kept
    * in the settings and syncs, and a new device needs only the private key.
@@ -88,6 +96,8 @@ export const DEFAULT_SETTINGS: Settings = {
   switchSidebar: true,
   titleCase: DEFAULT_TITLE_CASE,
   pixabayKey: "",
+  geminiKey: "",
+  generate: DEFAULT_GENERATE_SETTINGS,
   gameCrafterPublicKey: "",
   gameCrafterPrivateKey: "",
   printFaces: "dark",
@@ -118,6 +128,8 @@ export function parseSettings(data: unknown): Settings {
         : DEFAULT_SETTINGS.switchSidebar,
     titleCase: TITLE_CASES.find((each) => each === saved.titleCase) ?? DEFAULT_TITLE_CASE,
     pixabayKey: typeof saved.pixabayKey === "string" ? saved.pixabayKey : "",
+    geminiKey: typeof saved.geminiKey === "string" ? saved.geminiKey : "",
+    generate: parseGenerateSettings(saved.generate),
     gameCrafterPublicKey:
       typeof saved.gameCrafterPublicKey === "string" ? saved.gameCrafterPublicKey.trim() : "",
     gameCrafterPrivateKey:
@@ -182,6 +194,19 @@ function pixabayDescription(): DocumentFragment {
   return description;
 }
 
+/** What the Gemini key is for, what it costs, and where to make one. */
+function geminiDescription(): DocumentFragment {
+  const description = createFragment();
+  description.append(
+    "Lets the card form generate a cover with Google's Gemini: it writes a few ideas for a picture of the card, and draws the one you choose. Google charges your account for each picture, a few cents, so the key needs billing turned on. ",
+  );
+  description.createEl("a", { text: "Get a key", href: GEMINI_KEY_PAGE });
+  description.append(
+    " in Google AI Studio. It's kept on this device, in Obsidian's secret storage, and isn't synced.",
+  );
+  return description;
+}
+
 /** What the Game Crafter keys are for, and where to make them. */
 function gameCrafterDescription(): DocumentFragment {
   const description = createFragment();
@@ -226,6 +251,11 @@ export class SettingsTab extends PluginSettingTab {
         name: "Pixabay API key",
         desc: pixabayDescription(),
         control: { type: "secret", key: "pixabayKey" },
+      },
+      {
+        name: "Gemini API key",
+        desc: geminiDescription(),
+        control: { type: "secret", key: "geminiKey" },
       },
       {
         name: "Game Crafter public key",

@@ -42,6 +42,12 @@ export {
   useHost,
 } from "./host";
 export type { DeckDrop, PadDrop } from "./padDrop";
+export {
+  DEFAULT_GENERATE_SETTINGS,
+  GEMINI_KEY_PAGE,
+  type GenerateSettings,
+  parseGenerateSettings,
+} from "./generate";
 export { PIXABAY_KEY_PAGE } from "./pixabay";
 export { type Store, ValueStore, type VaultSnapshot } from "./store";
 export { GAMECRAFTER_KEY_PAGE } from "./gamecrafter";

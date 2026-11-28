@@ -14,6 +14,7 @@ import type {
   Confirmation,
   DeckUpdate,
   FieldsPrompt,
+  GenerateSettings,
   Host,
   HttpRequest,
   HttpResponse,
@@ -166,6 +167,16 @@ export class ObsidianHost implements Host {
   /** The secret the Pixabay setting names, from Obsidian's secret storage on this device. */
   readonly pixabayKey = (): string | null => readSecret(this.app, this.plugin.settings.pixabayKey);
 
+  /** The secret the Gemini setting names, from Obsidian's secret storage on this device. */
+  readonly geminiKey = (): string | null => readSecret(this.app, this.plugin.settings.geminiKey);
+
+  readonly generateSettings = (): GenerateSettings => this.plugin.settings.generate;
+
+  readonly saveGenerateSettings = (settings: GenerateSettings): void => {
+    this.plugin.settings.generate = settings;
+    void this.plugin.saveData(this.plugin.settings);
+  };
+
   readonly titleCase = (): TitleCase => this.plugin.settings.titleCase;
 
   readonly openSettings = (): void => {
@@ -173,11 +184,12 @@ export class ObsidianHost implements Host {
   };
 
   /** Obsidian's `requestUrl`, which isn't held back by the cross-origin rules `fetch` has. */
-  readonly send = async ({ url, method, body }: HttpRequest): Promise<HttpResponse> => {
+  readonly send = async ({ url, method, headers, body }: HttpRequest): Promise<HttpResponse> => {
     const response = await requestUrl({
       url,
       throw: false,
       ...(method && { method }),
+      ...(headers && { headers }),
       ...(body && { body: body.data, contentType: body.contentType }),
     });
     const contentType = Object.entries(response.headers).find(

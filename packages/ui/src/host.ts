@@ -1,6 +1,7 @@
 import type { BookmarkFields, Card, CoverCrop, Deck } from "@tracecards/core";
 import { createContext, type ReactNode, use } from "react";
 import type { CoverImage } from "./coverImage";
+import type { GenerateSettings } from "./generate";
 import type { TitleCase } from "./titleCase";
 
 /**
@@ -45,9 +46,15 @@ export interface Host {
   videoTitle: (url: string) => Promise<string | null>;
   /** The Pixabay API key set on this device, or null when there's none. */
   pixabayKey: () => string | null;
+  /** The Gemini API key set on this device, for Generate, or null when there's none. */
+  geminiKey: () => string | null;
+  /** What Generate last used: the model, the prompt and the style, and the custom ones. */
+  generateSettings: () => GenerateSettings;
+  /** Keeps what Generate uses, for the next card. */
+  saveGenerateSettings: (settings: GenerateSettings) => void;
   /** How cards show their titles. */
   titleCase: () => TitleCase;
-  /** Opens Tracecards' settings, where the Pixabay key is set. */
+  /** Opens Tracecards' settings, where the Pixabay and Gemini keys are set. */
   openSettings: () => void;
   /**
    * Sends a request, without the limits a web page has on reaching other sites. Rejects when it
@@ -308,6 +315,8 @@ export interface SavedFile {
 export interface HttpRequest {
   url: string;
   method?: "GET" | "POST" | "PUT" | "DELETE";
+  /** Headers besides the body's type, such as a key that shouldn't be in the URL. */
+  headers?: Record<string, string>;
   body?: { contentType: string; data: ArrayBuffer };
 }
 

@@ -1,4 +1,10 @@
-import { CardForm, type CardFormRequest, DISCARD_CHANGES, HostContext } from "@tracecards/ui";
+import {
+  CardForm,
+  type CardFormRequest,
+  DISCARD_CHANGES,
+  HostContext,
+  PICTURE_SOURCE_EVENT,
+} from "@tracecards/ui";
 import { type App, Modal } from "obsidian";
 import { StrictMode } from "react";
 import { flushSync } from "react-dom";
@@ -26,6 +32,21 @@ export class CardFormModal extends Modal {
     // Once open, Obsidian focuses a modal's first field, while the form focuses the title itself,
     // with the cursor after its text. Obsidian's types leave this out.
     (this as { hasInitialInputFocus?: boolean }).hasInitialInputFocus = false;
+    // Cmd or Ctrl+T, +I and +G are the form's, for Text, Image and Generate, wherever the focus
+    // is: kept from Obsidian's new tab and graph view, and from any hotkey set on them, while the
+    // form is open.
+    for (const [key, source] of [
+      ["t", "text"],
+      ["i", "pixabay"],
+      ["g", "generate"],
+    ] as const) {
+      this.scope.register(["Mod"], key, () => {
+        this.contentEl
+          .querySelector(".tracecards-card-form")
+          ?.dispatchEvent(new CustomEvent(PICTURE_SOURCE_EVENT, { detail: source }));
+        return false;
+      });
+    }
   }
 
   override onOpen(): void {

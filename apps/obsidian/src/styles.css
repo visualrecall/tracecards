@@ -26,11 +26,12 @@ body:not(.is-phone) .tracecards-card-modal .modal {
 /* The card form nearly fills the window, with a small margin all round, up to a size that holds
    the largest card on large screens. It lays itself out, with its own title, so the modal has no
    padding or header. */
+/* Compact, and the same size whether it's starting or a picker has the left side. */
 body:not(.is-phone) .tracecards-card-form-modal .modal {
-  width: calc(100vw - 56px);
-  height: calc(100vh - 56px);
-  max-width: 1200px;
-  max-height: 840px;
+  width: 920px;
+  height: 600px;
+  max-width: calc(100vw - 56px);
+  max-height: calc(100vh - 56px);
 }
 
 .tracecards-card-form-modal .modal {

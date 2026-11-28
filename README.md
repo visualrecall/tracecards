@@ -30,7 +30,7 @@
 
 ## Features
 
-- **Cards with covers.** A cover image, a title, a short description and a Markdown note. Pick a cover from Pixabay's free images or use your own, and crop it right on the card.
+- **Cards with covers.** A cover image, a title, a short description and a Markdown note. Pick a cover from Pixabay's free images, generate one with your own Gemini key, or use your own image, and crop it right on the card.
 - **Decks and the deck pad.** Group cards into decks, keep the ones you use on the deck pad, or see a whole deck in the grid.
 - **Notes in Obsidian's own editor.** A card's note opens beside it, with your theme and plugins.
 - **Bookmarks.** Links and YouTube videos on a card.
@@ -116,22 +116,23 @@ Every field is described in the [vault format spec](spec/vault-format.md).
 
 ## Network use
 
-The plugin works offline, needs no account and has no telemetry. It looks up its latest version, bookmarks load images and titles from other sites, and two optional features use services you sign up to yourself:
+The plugin works offline, needs no account and has no telemetry. It looks up its latest version, bookmarks load images and titles from other sites, and three optional features use services you sign up to yourself:
 
 - **New versions:** once a day, Tracecards reads a small file about its latest release from GitHub (`https://github.com/visualrecall/tracecards/releases/latest/download/update.json`), to tell you when a new version is out, at most once a week. Nothing about you or your vault is sent, and nothing is installed: updating stays with Obsidian's Community plugins. Turn it off with "Check for new versions" in Settings → Tracecards.
 
 - **Site icons** for links in the Bookmarks tab come from Google (`https://www.google.com/s2/favicons`), which receives each link's domain, whenever the tab is shown.
 - **Video thumbnails** come from YouTube (`https://i.ytimg.com`), in the Bookmarks tab.
 - **Video titles** come from YouTube's oEmbed endpoint (`https://www.youtube.com/oembed`), once, when a video is added as a bookmark.
-- **Image search**, once you've added a free Pixabay API key: the card form sends what you search for, or the card's title once you've written it, with your key, to Pixabay (`https://pixabay.com/api/`), and loads the results' images from Pixabay. The image you pick is downloaded and saved in your vault.
+- **Image search**, once you've added a free Pixabay API key: the card form sends what you search for, with your key, to Pixabay (`https://pixabay.com/api/`), and loads the results' images from Pixabay. The image you pick is downloaded and saved in your vault.
+- **Generated pictures**, once you've added your own Gemini API key and opened the card form's Generate tab: Tracecards sends the card's title and description, with the prompt, to Google's Gemini API (`https://generativelanguage.googleapis.com`) to get ideas for a picture, and when you press Draw, sends that idea, the style and the prompt to draw it. Google charges your account for each picture. The picture you pick is saved in your vault; the others are dropped when the form closes. Google's terms for the Gemini API cover what it does with what's sent.
 - **Printing**, once you've added your own Game Crafter API key and pressed "Print…" on a deck: Tracecards sends your cards' images and your key to The Game Crafter (`https://www.thegamecrafter.com`). It creates a game and a cart in your account and opens the cart in your browser, where you add your address, choose shipping and pay. Tracecards never pays for anything and never sees your address. Before each print it deletes the unpaid carts, and their games, left by your earlier prints with Tracecards; it never touches paid orders or anything else in your account. Printing at home as a PDF uses no network.
 
-Your Pixabay key and Game Crafter private key are kept in Obsidian's secret storage on your device and aren't synced. Nothing else is sent anywhere.
+Your Pixabay key, Gemini key and Game Crafter private key are kept in Obsidian's secret storage on your device and aren't synced. Nothing else is sent anywhere.
 
 ## Accounts, payments and files outside your vault
 
-- **Accounts:** Tracecards needs none. Image search needs a free Pixabay account, for its API key, and ordering printed cards needs an account with The Game Crafter.
-- **Payments:** Tracecards is free. Printed cards are paid for at The Game Crafter, in your browser, if you order them. Printing at home as a PDF is free.
+- **Accounts:** Tracecards needs none. Image search needs a free Pixabay account, for its API key, generated pictures need a Google account with a Gemini API key, and ordering printed cards needs an account with The Game Crafter.
+- **Payments:** Tracecards is free. Generated pictures are charged by Google to your own account, a few cents each, if you make them. Printed cards are paid for at The Game Crafter, in your browser, if you order them. Printing at home as a PDF is free.
 - **Files outside your vault:** on desktop, "Save PDF" writes the PDF wherever you choose in the save dialog, which can be outside your vault, so you can keep and print it from anywhere. On phones and tablets, the PDF goes in your vault, where attachments go. Tracecards reads and writes nothing else outside your vault.
 
 ## Development

@@ -10,7 +10,7 @@ import type { PixabayImage } from "./pixabay";
  */
 type DraftCover =
   | { kind: "card"; url: string }
-  | { kind: "picked"; image: CoverImage; url: string }
+  | { kind: "picked"; image: CoverImage; url: string; generated?: number }
   | { kind: "download"; id: number; image: PixabayImage; url: string }
   | { kind: "none" }
   | { kind: "removed" };
@@ -35,8 +35,11 @@ export interface CoverDraft {
    * downloaded and prepared now: false when it can't be, after a notice.
    */
   edit: () => Promise<CoverEdit | undefined | false>;
-  /** Takes a chosen, dropped or pasted image, once it's prepared. */
-  pick: (file: Blob) => void;
+  /**
+   * Takes a chosen, dropped or pasted image, once it's prepared, or a generated picture, with its
+   * number among the form's generated pictures.
+   */
+  pick: (file: Blob, generated?: number) => void;
   /**
    * Takes an image from Pixabay, shown at once from its thumbnail in the results, then from its
    * medium version once that has loaded. The large image is downloaded only when the card is
@@ -45,6 +48,8 @@ export interface CoverDraft {
   pickDownload: (image: PixabayImage) => void;
   /** The Pixabay image that's the cover, while it is. */
   pickedImage: number | null;
+  /** The generated picture that's the cover, while it is. */
+  pickedGenerated: number | null;
   remove: () => void;
   /** Called with the new crop each time the user moves or zooms the image. */
   setCrop: (crop: CoverCrop) => void;
@@ -102,7 +107,7 @@ export function useCoverDraft(card: Card | undefined): CoverDraft {
     sharper.src = picked.medium;
   };
 
-  const pick = async (file: Blob) => {
+  const pick = async (file: Blob, generated?: number) => {
     const current = ++picks.current;
     setPreparing(true);
     const image = await prepareCover(file);
@@ -113,7 +118,7 @@ export function useCoverDraft(card: Card | undefined): CoverDraft {
       host.notify("Tracecards can’t read that image. Try a JPEG, PNG or WebP file.");
       return;
     }
-    show({ kind: "picked", image, url: URL.createObjectURL(image.data) });
+    show({ kind: "picked", image, url: URL.createObjectURL(image.data), generated });
   };
 
   const onPaste = (event: ClipboardEvent) => {
@@ -160,9 +165,10 @@ export function useCoverDraft(card: Card | undefined): CoverDraft {
       (cover.kind === "card" && crop !== undefined) ||
       (cover.kind === "removed" && card?.cover !== undefined),
     edit,
-    pick: (file) => void pick(file),
+    pick: (file, generated) => void pick(file, generated),
     pickDownload,
     pickedImage: cover.kind === "download" ? cover.image.id : null,
+    pickedGenerated: cover.kind === "picked" ? (cover.generated ?? null) : null,
     remove: () => {
       nextPick();
       show({ kind: "removed" });

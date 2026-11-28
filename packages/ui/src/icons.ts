@@ -73,8 +73,12 @@ export const ICONS = {
   dropCover: "upload",
   removeCover: "x",
 
-  /** The Pixabay image that's the cover. */
+  /** The Pixabay image or generated picture that's the cover. */
   picked: "check",
+  /** The card form's Text tab, for the title and description. */
+  formText: "type",
   /** Generate, for a picture made by AI: its button, and its note when there's no key yet. */
   generate: "paintbrush",
+  /** Beside the tip over the card form's text. */
+  tip: "lightbulb",
 } as const;

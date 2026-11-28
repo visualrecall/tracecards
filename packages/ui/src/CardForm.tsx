@@ -1,12 +1,30 @@
 import type { Card } from "@tracecards/core";
-import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { CardFace } from "./CardFace";
 import { CardWords } from "./CardWords";
-import { cardTitleProblem } from "./cardActions";
+import { cardTitleProblem, MAX_DESCRIPTION, MAX_TITLE } from "./cardActions";
 import { CoverInput } from "./CoverInput";
+import { EditableText } from "./EditableFace";
 import { type CardFormRequest, useHost } from "./host";
-import { PicturePicker } from "./PicturePicker";
+import { Icon } from "./Icon";
+import { ICONS } from "./icons";
+import { type PictureSource, PicturePicker } from "./PicturePicker";
+import { shownTitle } from "./titleCase";
 import { useCoverDraft } from "./useCoverDraft";
+
+/**
+ * The event an app sends the form, with "text", "pixabay" or "generate" as its detail, for Cmd or
+ * Ctrl+T, +I and +G when it keeps those keys from reaching the form.
+ */
+export const PICTURE_SOURCE_EVENT = "tracecards-picture-source";
 
 interface CardFormProps {
   request: CardFormRequest;
@@ -16,12 +34,21 @@ interface CardFormProps {
   onSaved: () => void;
 }
 
+/** The card form's tabs: the text, or one of the ways to a picture. */
+type FormTab = "text" | PictureSource;
+
+/** The keys that, with Cmd or Ctrl, go to each tab: the first letter of its name. */
+const TAB_KEYS: Readonly<Record<string, FormTab>> = { t: "text", i: "pixabay", g: "generate" };
+
 /**
- * The card form, for a new card or for editing one, on one page: the title and description,
- * written as one text whose first line is the title, then the picture under them (the cover,
- * from Pixabay or the user's own image). On the right is the card as it will look, with its cover
- * set right there, the deck to save a new card to, and Save. Save or Cmd or
- * Ctrl+Enter anywhere saves. Only the title is required.
+ * The card form, for a new card or for editing one. Three tabs under the form's title share the
+ * left side: Text, the title and description written as one text whose first line is the title;
+ * Image, a search of Pixabay's free images, named for what it gives rather
+ * than whose service it is; and Generate. On a picture's tab the title and description are edited on the card
+ * itself, where a click edits them in place, and each picker stays as it was while another tab
+ * shows. On the right is the card as it will look, with its cover set right there, the deck to
+ * save a new card to, and Save. Save or Cmd or Ctrl+Enter anywhere saves. Only the title is
+ * required.
  */
 export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
   const host = useHost();
@@ -32,9 +59,16 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
   const cover = useCoverDraft(card);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  // What Pixabay is searched for until the user types a search: the title once the user has moved
-  // on from it to the description, rather than as it's typed, or an edited card's title.
-  const [titleSearch, setTitleSearch] = useState(card?.title ?? "");
+  const [tab, setTab] = useState<FormTab>("text");
+  // The last picture tab chosen, whose picker stays as it was while the text shows.
+  const [picker, setPicker] = useState<PictureSource | null>(null);
+  // Counts the times Generate is chosen, so it can get ideas and take the keys.
+  const [generateRequest, setGenerateRequest] = useState(0);
+  // Whether the keys go to Pixabay's search, or to the title, once it's shown. A tab is shown
+  // after its key has been handled, and later still when an app sends the key as an event, so the
+  // focus moves once the tab is there.
+  const focusSearch = useRef(false);
+  const focusTitle = useRef(false);
   const titleField = useRef<HTMLTextAreaElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -44,14 +78,56 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
     title !== (card?.title ?? "") || description !== (card?.description ?? "") || cover.changed;
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
-  // The title has the focus as the modal opens, with the cursor after it, which is what editing
-  // usually changes.
-  useLayoutEffect(() => {
+  // The cursor after the title, which is what editing usually changes.
+  const toTitle = () => {
     const field = titleField.current;
     if (!field) return;
     field.focus({ preventScroll: true });
     field.setSelectionRange(field.value.length, field.value.length);
-  }, []);
+  };
+
+  // The title has the focus as the modal opens.
+  useLayoutEffect(toTitle, []);
+
+  useEffect(() => {
+    if (tab === "pixabay" && focusSearch.current) {
+      focusSearch.current = false;
+      searchField.current?.focus({ preventScroll: true });
+    } else if (tab === "text" && focusTitle.current) {
+      focusTitle.current = false;
+      toTitle();
+    }
+  }, [tab]);
+
+  // Choosing a tab puts the keys in it: the title, Pixabay's search, or Generate's first Draw.
+  const choose = (chosen: FormTab) => {
+    if (chosen === "text") {
+      if (tab === "text") toTitle();
+      else focusTitle.current = true;
+    } else if (chosen === "generate") setGenerateRequest((count) => count + 1);
+    else if (tab === "pixabay") searchField.current?.focus({ preventScroll: true });
+    else focusSearch.current = true;
+    setTab(chosen);
+    if (chosen !== "text") setPicker(chosen);
+  };
+
+  const tabs: readonly { value: FormTab; icon: string; label: string; key?: string }[] = [
+    { value: "text", icon: ICONS.formText, label: "Text", key: "T" },
+    { value: "pixabay", icon: ICONS.search, label: "Image", key: "I" },
+    { value: "generate", icon: ICONS.generate, label: "Generate", key: "G" },
+  ];
+
+  // Left and right arrows move along the tabs, as in any tab list.
+  const onTabsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const index = tabs.findIndex((candidate) => candidate.value === tab);
+    const step = event.key === "ArrowRight" ? 1 : tabs.length - 1;
+    const next = tabs[(index + step) % tabs.length]!.value;
+    setTab(next);
+    if (next !== "text") setPicker(next);
+    event.currentTarget.ownerDocument.getElementById(`${id}-tab-${next}`)?.focus();
+  };
 
   const missing = title.trim() === "" ? "Add a title to save the card." : null;
 
@@ -69,6 +145,7 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
     const found = cardTitleProblem(title, deck, card);
     setProblem(found);
     if (found) {
+      // On the card, the problem shows under it; the title there is a click away.
       titleField.current?.focus();
       return;
     }
@@ -89,7 +166,32 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
     if (saved) onSaved();
   };
 
+  // An app that keeps Cmd or Ctrl+T, +I and +G for itself sends them as this event instead.
+  const form = useRef<HTMLDivElement>(null);
+  const onSourceEvent = useEffectEvent((event: Event) => {
+    const { detail } = event as CustomEvent<unknown>;
+    if (detail === "text" || detail === "pixabay" || detail === "generate") choose(detail);
+  });
+  useEffect(() => {
+    const element = form.current;
+    if (!element) return;
+    const listener = (event: Event) => onSourceEvent(event);
+    element.addEventListener(PICTURE_SOURCE_EVENT, listener);
+    return () => element.removeEventListener(PICTURE_SOURCE_EVENT, listener);
+  }, []);
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Handled already: Cmd or Ctrl+Enter in a text on the card keeps what's written there first,
+    // and an app that keeps Cmd or Ctrl+T, +I and +G sends them as PICTURE_SOURCE_EVENT.
+    if (event.defaultPrevented) return;
+    // Cmd or Ctrl+T, +I and +G go to Text, Image and Generate from anywhere in the form.
+    const { altKey, metaKey, ctrlKey, shiftKey, key } = event;
+    const chosen = TAB_KEYS[key.toLowerCase()];
+    if ((metaKey || ctrlKey) && !altKey && !shiftKey && chosen) {
+      event.preventDefault();
+      choose(chosen);
+      return;
+    }
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.nativeEvent.isComposing) return;
     if (event.key !== "Enter") return;
     event.preventDefault();
@@ -98,32 +200,64 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
 
   return (
     // An image pasted anywhere in the form becomes the cover.
-    <div className="tracecards-card-form" onKeyDown={onKeyDown} onPaste={cover.onPaste}>
+    <div ref={form} className="tracecards-card-form" onKeyDown={onKeyDown} onPaste={cover.onPaste}>
       <div className="tracecards-card-form-head">
         <h2>{card ? "Edit card" : "New card"}</h2>
       </div>
       <div className="tracecards-card-form-body">
         <div className="tracecards-card-form-pane">
           <div className="tracecards-card-form-content">
-            <CardWords
-              title={title}
-              description={description}
-              onTitle={(changed) => {
-                setTitle(changed);
-                setProblem(null);
-              }}
-              onDescription={setDescription}
-              titleField={titleField}
-              onTitleDone={setTitleSearch}
-              next={searchField}
-              problem={problem}
-            />
-            <PicturePicker
-              titleSearch={titleSearch}
-              picked={cover.pickedImage}
-              searchField={searchField}
-              onPickImage={cover.pickDownload}
-            />
+            <div className="tracecards-tabs" role="tablist" onKeyDown={onTabsKeyDown}>
+              {tabs.map(({ value, icon, label, key }) => (
+                <button
+                  key={value}
+                  id={`${id}-tab-${value}`}
+                  type="button"
+                  role="tab"
+                  className="tracecards-tab"
+                  aria-selected={tab === value}
+                  aria-controls={`${id}-panel`}
+                  tabIndex={tab === value ? 0 : -1}
+                  onClick={() => choose(value)}
+                >
+                  <Icon name={icon} />
+                  {label}
+                  {key && <span className="tracecards-shortcut">{host.modKey(key)}</span>}
+                </button>
+              ))}
+            </div>
+            <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
+              {tab === "text" && (
+                <div className="tracecards-card-form-steps">
+                  <CardWords
+                    title={title}
+                    description={description}
+                    onTitle={(changed) => {
+                      setTitle(changed);
+                      setProblem(null);
+                    }}
+                    onDescription={setDescription}
+                    titleField={titleField}
+                    problem={problem}
+                  />
+                </div>
+              )}
+              {picker && (
+                <div className="tracecards-card-form-picker" hidden={tab === "text"}>
+                  <PicturePicker
+                    source={tab === "text" ? picker : tab}
+                    title={title}
+                    description={description}
+                    picked={cover.pickedImage}
+                    pickedGenerated={cover.pickedGenerated}
+                    searchField={searchField}
+                    onPickImage={cover.pickDownload}
+                    onPickGenerated={cover.pick}
+                    generateRequest={generateRequest}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
         <div className="tracecards-card-form-side">
@@ -140,7 +274,46 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
                 onCrop={cover.setCrop}
               />
             }
+            // On a picture's tab, the text is edited here, on the card. On the Text tab the card
+            // shows the text as it's written; it has to be undefined then, not false, for that.
+            text={
+              tab === "text" ? undefined : (
+                <>
+                  <EditableText
+                    value={title}
+                    shown={shownTitle(title, host.titleCase())}
+                    className="tracecards-card-title"
+                    label="Title"
+                    placeholder="Add a title"
+                    maxLength={MAX_TITLE}
+                    problem={(changed) => cardTitleProblem(changed, deck, card)}
+                    write={(changed) => {
+                      setTitle(changed);
+                      setProblem(null);
+                      return Promise.resolve(true);
+                    }}
+                  />
+                  <EditableText
+                    value={description}
+                    className="tracecards-card-description"
+                    label="Description"
+                    placeholder="Add a description"
+                    multiline
+                    maxLength={MAX_DESCRIPTION}
+                    write={(changed) => {
+                      setDescription(changed);
+                      return Promise.resolve(true);
+                    }}
+                  />
+                </>
+              )
+            }
           />
+          {tab !== "text" && problem && (
+            <div className="tracecards-card-form-problem" role="alert">
+              {problem}
+            </div>
+          )}
           {!card && (
             <div className="tracecards-field">
               <label htmlFor={`${id}-deck`}>Save to:</label>

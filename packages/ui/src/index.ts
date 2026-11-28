@@ -2,7 +2,7 @@ export { DISCARD_CHANGES, newCard } from "./cardActions";
 export type { Layout } from "./cardRows";
 export { CardFace } from "./CardFace";
 export { CARD_SIZE, cardSizeVariables } from "./cardSize";
-export { CardForm } from "./CardForm";
+export { CardForm, PICTURE_SOURCE_EVENT } from "./CardForm";
 export { CardScreen } from "./CardScreen";
 export { coverPosition, coverSource, placeholderLetter } from "./Cover";
 export type { CoverImage } from "./coverImage";

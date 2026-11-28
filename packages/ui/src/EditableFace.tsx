@@ -211,7 +211,8 @@ function CoverEditor({ card, saving, onSave, onCancel }: CoverEditorProps) {
 }
 
 interface EditableTextProps {
-  card: Card;
+  /** The opened card the text is on; the card form has none while it writes a new card. */
+  card?: Card;
   /** The card's text: its title or description. */
   value: string;
   /**
@@ -238,7 +239,14 @@ interface EditableTextProps {
  * where the click was. Hovering highlights it. Enter (Cmd or Ctrl+Enter where Enter adds a line)
  * or clicking away saves; Esc leaves it as it was.
  */
-function EditableText({ card, value, shown, placeholder, write, ...field }: EditableTextProps) {
+export function EditableText({
+  card,
+  value,
+  shown,
+  placeholder,
+  write,
+  ...field
+}: EditableTextProps) {
   const edit = useEditInPlace();
   const [caret, setCaret] = useState(0);
 

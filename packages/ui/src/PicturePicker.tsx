@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { gridColumns, rowMoveTarget } from "./cardRows";
+import { GeneratePicker } from "./GeneratePicker";
 import { gridMove } from "./gridNavigation";
 import { useHost } from "./host";
 import { Icon } from "./Icon";
@@ -22,9 +23,10 @@ import {
 /** How long typing pauses before Pixabay is searched, which keeps to its limit on requests. */
 const TYPING_PAUSE_MS = 400;
 
-interface PicturePickerProps {
-  /** What Pixabay is searched for until the user types a search: the card's title, once written. */
-  titleSearch: string;
+/** Where the card form's picture comes from. */
+export type PictureSource = "pixabay" | "generate";
+
+interface PixabayProps {
   /** The Pixabay image the cover is, while it is one. */
   picked: number | null;
   /** Pixabay's search field, while it's shown. */
@@ -32,28 +34,51 @@ interface PicturePickerProps {
   onPickImage: (image: PixabayImage) => void;
 }
 
+interface PicturePickerProps extends PixabayProps {
+  source: PictureSource;
+  /** The card's title and description as they're written now, for Generate's ideas. */
+  title: string;
+  description: string;
+  /** The generated picture the cover is, while it is one. */
+  pickedGenerated: number | null;
+  onPickGenerated: (picture: Blob, id: number) => void;
+  /** Counts the times Generate was chosen, so it can get ideas and take the keys. */
+  generateRequest: number;
+}
+
 /**
- * The card form's picture, under the title and description: Pixabay's free images, searched for
- * the card's title or what's typed. Generate, for pictures made by AI, comes later, as a second
- * source beside Pixabay. An image of the user's own is chosen, dropped or pasted on the card.
+ * The card form's picture, on the tab the user chose: Pixabay's free images, searched for what's
+ * typed, or Generate, for a picture made by AI. Each stays as it was while another tab shows, and
+ * Generate's is there only once its tab has been chosen. An image of the user's own is chosen,
+ * dropped or pasted on the card.
  */
-export function PicturePicker(props: PicturePickerProps) {
+export function PicturePicker({
+  source,
+  title,
+  description,
+  pickedGenerated,
+  onPickGenerated,
+  generateRequest,
+  ...pixabay
+}: PicturePickerProps) {
+  const [generateShown, setGenerateShown] = useState(source === "generate");
+  if (source === "generate" && !generateShown) setGenerateShown(true);
   return (
     <div className="tracecards-picture">
-      <div className="tracecards-picture-head">
-        <h3>Pick a picture</h3>
-        <div className="tracecards-segments" role="group" aria-label="Where the picture comes from">
-          <button type="button" aria-pressed="true">
-            Pixabay
-          </button>
-          {/* Greyed out, and its hover text says why. aria-disabled rather than disabled: a
-              disabled button gets no hover, so its hover text never shows. It does nothing. */}
-          <button type="button" aria-disabled="true" title="Coming later">
-            Generate
-          </button>
-        </div>
+      <div className="tracecards-picture-source" hidden={source !== "pixabay"}>
+        <PixabayResults {...pixabay} />
       </div>
-      <PixabayResults {...props} />
+      {generateShown && (
+        <div className="tracecards-picture-source" hidden={source !== "generate"}>
+          <GeneratePicker
+            title={title}
+            description={description}
+            picked={pickedGenerated}
+            onPick={onPickGenerated}
+            request={generateRequest}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -82,47 +107,45 @@ const NO_RESULTS: Results = {
  * Pixabay's images for what's typed, page by page as the list is scrolled, or how to add a key
  * when there's none.
  */
-function PixabayResults({ titleSearch, picked, onPickImage, searchField }: PicturePickerProps) {
+function PixabayResults({ picked, onPickImage, searchField }: PixabayProps) {
   const host = useHost();
   // Read again when the user comes back from settings, where it's set.
   const [key, setKey] = useState(() => host.pixabayKey());
   const recheckKey = () => setKey(host.pixabayKey());
-  // What the user typed, or null while the search is for the card's title.
-  const [typed, setTyped] = useState<string | null>(null);
+  // What the user typed. The search starts empty: a picture that brings the card to mind often
+  // isn't its title's words, and a search nobody asked for costs a request.
+  const [typed, setTyped] = useState("");
   const [kind, setKind] = useState<ImageKind>("all");
   const [results, setResults] = useState<Results>(NO_RESULTS);
-  const query = (typed ?? titleSearch).trim();
+  const query = typed.trim();
   const search = `${kind}:${query}`;
   const sentinel = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   // The image the keys are on, which Tab from the search goes to: the grid is one stop for Tab.
   const [focused, setFocused] = useState(0);
 
-  // The first page, for each new search: the title's at once, what's typed once typing pauses.
+  // The first page, for each new search, once typing pauses.
   useEffect(() => {
     if (!key || query === "" || results.search === search) return;
     let current = true;
-    const timer = window.setTimeout(
-      () => {
-        setResults((shown) => ({ ...shown, loading: true, problem: null }));
-        void searchPixabay(host, key, { query, kind, page: 1 }).then((result) => {
-          if (!current) return;
-          setFocused(0);
-          setResults(
-            result.ok
-              ? {
-                  ...NO_RESULTS,
-                  search,
-                  images: result.page.images,
-                  total: result.page.total,
-                  pages: 1,
-                }
-              : { ...NO_RESULTS, search, problem: result.problem },
-          );
-        });
-      },
-      typed === null ? 0 : TYPING_PAUSE_MS,
-    );
+    const timer = window.setTimeout(() => {
+      setResults((shown) => ({ ...shown, loading: true, problem: null }));
+      void searchPixabay(host, key, { query, kind, page: 1 }).then((result) => {
+        if (!current) return;
+        setFocused(0);
+        setResults(
+          result.ok
+            ? {
+                ...NO_RESULTS,
+                search,
+                images: result.page.images,
+                total: result.page.total,
+                pages: 1,
+              }
+            : { ...NO_RESULTS, search, problem: result.problem },
+        );
+      });
+    }, TYPING_PAUSE_MS);
     return () => {
       current = false;
       window.clearTimeout(timer);
@@ -220,9 +243,7 @@ function PixabayResults({ titleSearch, picked, onPickImage, searchField }: Pictu
           ? results.problem
           : !hasImages
             ? `Pixabay has no images for “${query}”.`
-            : typed === null
-              ? "Searched for the card’s title."
-              : "";
+            : "";
 
   return (
     <>
@@ -235,7 +256,7 @@ function PixabayResults({ titleSearch, picked, onPickImage, searchField }: Pictu
             spellCheck={false}
             placeholder="Search Pixabay"
             aria-label="Search Pixabay"
-            value={typed ?? titleSearch}
+            value={typed}
             onChange={(event) => setTyped(event.target.value)}
             onKeyDown={onSearchKeyDown}
           />

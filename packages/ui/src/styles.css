@@ -1241,9 +1241,10 @@
  */
 
 .tracecards-card-form {
-  /* The card 440px tall, a little smaller than an opened card so the form has the room, or
-     smaller still when the window's height leaves less room under the title and above Save. */
-  --tracecards-card-width: calc(clamp(340px, 100vh - 400px, 440px) * var(--tracecards-card-ratio));
+  /* The card 380px tall, smaller than an opened card so the form's window stays compact, or
+     smaller still when the screen's height leaves less room under the title and above Save. */
+  --tracecards-card-width: calc(clamp(300px, 100vh - 400px, 380px) * var(--tracecards-card-ratio));
+  --tracecards-form-head-height: 52px;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1251,14 +1252,14 @@
   container-type: inline-size;
 }
 
-/* The title on the left. Obsidian's close button is at the right. */
+/* The title on the left, with no line under it: the tabs under it have no line either, so the top
+   of the form isn't two bands one over the other. Obsidian's close button is at the right. */
 .tracecards-card-form-head {
   display: flex;
   flex: none;
   align-items: center;
-  min-height: 52px;
+  min-height: var(--tracecards-form-head-height);
   padding: var(--size-4-2) 48px var(--size-4-2) var(--size-4-5);
-  border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .tracecards-card-form-head h2 {
@@ -1279,10 +1280,46 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  /* The images scroll under the title bar's line at the top. At the bottom, where there's no
-     line, they stop short of the modal's edge rather than run into it. */
+  /* At the bottom the images stop short of the modal's edge rather than run into it. */
   margin-bottom: var(--size-4-6);
-  padding: var(--size-4-6) var(--size-4-10) 0;
+  padding: var(--size-4-1) var(--size-4-10) 0;
+}
+
+/*
+ * The form's tabs, as a switch at the top of the left side, staying there while Pixabay's images
+ * or Generate's pictures scroll under it. The switch's tint is laid over the modal's background,
+ * so the images don't show through it, and a band of that background, the side's width, hides
+ * them beside it: a shadow, which can be wider than the side without making it scroll sideways,
+ * cut to the switch's height and a little under it.
+ */
+.tracecards-card-form .tracecards-tabs {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: none;
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
+    var(--background-primary);
+  box-shadow: 0 0 0 100vmax var(--background-primary);
+  clip-path: inset(calc(-1 * var(--size-4-1)) -100vmax calc(-1 * var(--size-4-2)));
+}
+
+.tracecards-card-form .tracecards-tabs .tracecards-tab {
+  height: 28px;
+  margin: 0;
+  padding: 0 var(--size-4-3);
+  border: none;
+  border-radius: var(--radius-s);
+}
+
+/* A small shadow on every side alike, as on the picture search's switch. */
+.tracecards-card-form .tracecards-tabs .tracecards-tab[aria-selected="true"] {
+  background: var(--background-primary);
+  box-shadow: 0 0 2px rgb(0 0 0 / 0.2);
 }
 
 .tracecards-card-form-content {
@@ -1319,7 +1356,7 @@
 .tracecards-card-words {
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
   background: var(--background-secondary);
   cursor: text;
 }
@@ -1328,29 +1365,29 @@
    sizes the textarea right. These beat Obsidian's styles for textareas, including when focused. */
 .tracecards-card-words .tracecards-autosize > textarea,
 .tracecards-card-words .tracecards-autosize::after {
-  padding: var(--size-4-4) var(--size-4-5) var(--size-4-2);
+  padding: var(--size-4-3) var(--size-4-4) var(--size-4-2);
   border: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   color: var(--text-normal);
   font-family: inherit;
-  font-size: calc(var(--font-ui-medium) * 1.2);
+  font-size: calc(var(--font-ui-medium) * 1.1);
   font-weight: var(--font-semibold);
   line-height: var(--line-height-normal);
 }
 
 /* The line between the title and the description, inset as far as the text. */
 .tracecards-card-words-description {
-  margin: 0 var(--size-4-5);
+  margin: 0 var(--size-4-4);
   border-top: 1px solid var(--background-modifier-border);
 }
 
 .tracecards-card-words .tracecards-card-words-description > textarea,
 .tracecards-card-words .tracecards-card-words-description::after {
   /* Three lines, so there's clearly room to write. */
-  min-height: calc(3lh + var(--size-4-2) + var(--size-4-4));
-  padding: var(--size-4-2) 0 var(--size-4-4);
+  min-height: calc(3lh + var(--size-4-2) + var(--size-4-3));
+  padding: var(--size-4-2) 0 var(--size-4-3);
   font-size: var(--font-ui-medium);
   font-weight: var(--font-normal);
 }
@@ -1444,8 +1481,12 @@
   /* The card's width, its padding and the border. */
   width: calc(var(--tracecards-card-width) + 2 * var(--size-4-8) + 1px);
   overflow-y: auto;
-  /* The card's top in line with the title's. */
-  padding: var(--size-4-6) var(--size-4-8);
+  /* The column, and its line, run from the modal's top, beside the form's title, since no line
+     under the title meets it. The card stays under the title's height, clear of Obsidian's close
+     button. */
+  margin-top: calc(-1 * var(--tracecards-form-head-height));
+  padding: calc(var(--tracecards-form-head-height) + var(--size-4-6)) var(--size-4-8)
+    var(--size-4-6);
   /* No tint of its own: the card is drawn in the secondary background, as on the grid, so the
      column keeps the modal's background for the card to stand out against. */
   border-left: 1px solid var(--background-modifier-border);
@@ -1509,6 +1550,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--size-4-3);
+}
+
+/* Pixabay or Generate, each kept as it was while the other shows. */
+.tracecards-picture-source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.tracecards-picture-source[hidden] {
+  display: none;
 }
 
 .tracecards-picture-head {
@@ -1604,18 +1656,20 @@
     0 0 0 4px var(--interactive-accent);
 }
 
-/* The image the keys are on, ringed as Obsidian rings a focused control, outside any check. */
+/* The image the keys are on, ringed in the accent colour so it's easy to follow while moving
+   with the keys: themes' focus colour is often a faint grey. The picked one has its check too. */
 .tracecards-card-form .tracecards-picture-tile:focus-visible {
   box-shadow:
     0 0 0 2px var(--background-primary),
-    0 0 0 4px var(--background-modifier-border-focus);
+    0 0 0 4px var(--interactive-accent);
 }
 
+/* Picked and with the keys: a fainter second ring outside. */
 .tracecards-card-form .tracecards-picture-tile[aria-pressed="true"]:focus-visible {
   box-shadow:
     0 0 0 2px var(--background-primary),
     0 0 0 4px var(--interactive-accent),
-    0 0 0 6px var(--background-modifier-border-focus);
+    0 0 0 7px color-mix(in srgb, var(--interactive-accent) 40%, transparent);
 }
 
 .tracecards-picture-check {
@@ -1667,6 +1721,57 @@
   margin-top: var(--size-4-2);
 }
 
+/* The Text tab: the title and description, across the left side. */
+.tracecards-card-form-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+/* Over the text, as tall as the cover beside it less the gap under it: a tip, quietly. */
+.tracecards-form-tip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(var(--tracecards-card-width) * 2 / 3 - var(--size-4-2));
+  padding: 0 var(--size-4-5);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.tracecards-form-tip p {
+  display: flex;
+  gap: var(--size-4-2);
+  margin: 0;
+  line-height: 1.8;
+}
+
+.tracecards-form-tip .svg-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.3em;
+  color: var(--text-faint);
+}
+
+.tracecards-form-tip kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--background-modifier-border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-family: inherit;
+  font-size: var(--font-ui-smaller);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tracecards-card-form-steps .tracecards-card-words-field {
+  width: auto;
+  align-self: stretch;
+}
 .tracecards-hint {
   color: var(--text-faint);
   font-size: var(--font-ui-smaller);
@@ -1907,9 +2012,23 @@
     flex: none;
     overflow: visible;
     margin-bottom: 0;
-    padding: var(--size-4-4);
+    padding: var(--size-4-1) var(--size-4-4) var(--size-4-4);
   }
 
+  /* Generate's model menu on a line of its own, the prompts and the style sharing the next. */
+  .tracecards-generate-row > .dropdown:first-child {
+    flex-basis: 100%;
+  }
+
+  .tracecards-generate-row > .dropdown:not(:first-child) {
+    flex-basis: calc(50% - var(--size-4-2));
+  }
+
+  /* In a narrow form the card is under the text, so there's nothing to line up with, and phones
+     have no keyboard to speak of. */
+  .tracecards-form-tip {
+    display: none;
+  }
   /* Two thirds of a narrow form would leave little room to write. */
   .tracecards-card-words-field {
     width: auto;
@@ -1919,6 +2038,7 @@
   .tracecards-card-form-side {
     width: auto;
     overflow: visible;
+    margin-top: 0;
     padding-top: var(--size-4-6);
     border-left: none;
     border-top: 1px solid var(--background-modifier-border);

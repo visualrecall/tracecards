@@ -8,7 +8,7 @@
 <h3 align="center">Picture-code your knowledge</h3>
 
 <p align="center">
-  Cards help you vividly recall and actively use your notes. Private and local-first, stored as plain Markdown in your Obsidian vault.
+  Cards help you vividly recall and use your notes. Stored as plain Markdown.
 </p>
 
 <p align="center">

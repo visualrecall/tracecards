@@ -16,7 +16,7 @@ The Tracecards plugin for Obsidian, on desktop and on mobile. This is the detail
 
 Needs Obsidian 1.13.2 or newer.
 
-- Open Tracecards from the ribbon (the layers icon) or with the "Tracecards: Open" command.
+- Open Tracecards from the ribbon (the icon of two stacked cards) or with the "Tracecards: Open" command.
 - **Settings** are in Obsidian's Settings → Tracecards, which the gear in the tab's header opens too.
   - **Folder** chooses the Tracecards folder (default `Tracecards`). If it doesn't exist, the view offers to create it.
   - **Cards in a row** is the most cards a row has in the grid view (5 by default). A narrow tab fits fewer.

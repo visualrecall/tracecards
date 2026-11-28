@@ -54,7 +54,7 @@ Tracecards needs Obsidian 1.13.2 or newer, on desktop or mobile.
 
 ## Getting started
 
-1. Open Tracecards from the ribbon (the layers icon) or with the "Tracecards: Open" command.
+1. Open Tracecards from the ribbon (the icon of two stacked cards) or with the "Tracecards: Open" command.
 2. Tracecards keeps its cards in one folder of your vault, `Tracecards` unless you choose another in Settings → Tracecards. If the folder doesn't exist yet, the view offers to create it.
 3. Create a deck with a "+" tile on the deck pad or the "+" in the Decks panel.
 4. Press Cmd/Ctrl+J for a new card. The first line is its title, and Enter starts the description. Pick a cover, then press Cmd/Ctrl+Enter to save.

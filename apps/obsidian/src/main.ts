@@ -273,8 +273,12 @@ export default class TracecardsPlugin extends Plugin {
    * becomes the drawer's panel but the drawer stays closed.
    */
   private async openTracecards(deck: string | null = null): Promise<void> {
-    await this.openGrid(deck);
+    const view = await this.openGrid(deck);
     await this.showDecksPanel(false);
+    // Revealing a tab shows it without making it active, and revealing the panel can move the
+    // focus out of the grid, so the keys are put in the grid last. Otherwise, from another tab,
+    // the grid's keys, such as its search, wouldn't work until it was clicked.
+    view?.takeFocus();
   }
 
   /**

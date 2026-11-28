@@ -185,6 +185,12 @@ export class GridView extends ItemView {
     this.titleSlot = null;
   }
 
+  /** Makes this tab the active one, with the keys in the grid, in deck mode. */
+  takeFocus(): void {
+    this.app.workspace.setActiveLeaf(this.leaf, { focus: true });
+    focusDeckMode(this.contentEl);
+  }
+
   /**
    * Shows the card form for a new card in the selected deck. Once it's created, selects its deck
    * and shows it.

@@ -5,10 +5,10 @@
   </picture>
 </p>
 
-<h3 align="center">Instantly recall ideas</h3>
+<h3 align="center">Picture-code your knowledge</h3>
 
 <p align="center">
-  A private, visual way to keep your notes and mental models in Obsidian, stored as plain Markdown in your vault.
+  Cards help you vividly recall and actively use your notes. Private and local-first, stored as plain Markdown in your Obsidian vault.
 </p>
 
 <p align="center">

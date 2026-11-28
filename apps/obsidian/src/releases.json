@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.9.0",
+    "headline": "Generate card covers with your own Gemini key",
+    "notes": [
+      "Generate draws a cover for a card with Google's Gemini: it suggests scenes that bring the card to mind and draws the one you pick. Add your own Gemini API key in Tracecards' settings; Google charges your account a few cents a picture.",
+      "The card form has three tabs, Text, Image and Generate, with Cmd/Ctrl+T, I and G. Image search starts empty, for what you type.",
+      "New icons: two stacked cards for Tracecards, and two fanned cards for a deck without an icon of its own.",
+      "Opening Tracecards with its command puts the keys in the grid, so Cmd/Ctrl+K searches straight away."
+    ]
+  },
+  {
     "version": "0.8.0",
     "headline": "Tracecards now tells you when a new version is out",
     "notes": [

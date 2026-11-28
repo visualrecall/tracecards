@@ -63,6 +63,8 @@ export const ICONS = {
   link: "link",
   video: "video",
   copyLink: "copy",
+  /** An idea's picture prompt, to draw it with another tool. */
+  copyPrompt: "copy",
   star: "star",
   unstar: "star-off",
 
@@ -73,4 +75,6 @@ export const ICONS = {
 
   /** The Pixabay image that's the cover. */
   picked: "check",
+  /** Generate, for a picture made by AI: its button, and its note when there's no key yet. */
+  generate: "paintbrush",
 } as const;

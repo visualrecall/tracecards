@@ -1667,6 +1667,236 @@
   margin-top: var(--size-4-2);
 }
 
+.tracecards-hint {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.tracecards-card-form-problem {
+  color: var(--text-error);
+  font-size: var(--font-ui-smaller);
+}
+
+/*
+ * Generate: the image model, the prompt and the style, then the prompt's text and the button that
+ * gets ideas; the ideas, numbered, each with Draw, and the user's own; then the pictures, each
+ * with its idea's number.
+ */
+.tracecards-generate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+
+.tracecards-generate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+/* The three menus share the first line evenly; the link and the button go on the second. */
+.tracecards-generate-row > .dropdown {
+  flex: 1 1 calc(33% - var(--size-4-2));
+  min-width: 0;
+}
+
+.tracecards-generate-row > .tracecards-link-button {
+  margin-right: auto;
+}
+
+.tracecards-card-form button.tracecards-link-button {
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tracecards-card-form button.tracecards-link-button:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.tracecards-generate-ideas[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tracecards-generate-style {
+  width: 100%;
+}
+
+.tracecards-generate-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.tracecards-generate-prompt-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+}
+
+.tracecards-generate-prompt-label:not(:first-child) {
+  margin-top: var(--size-4-2);
+}
+
+.tracecards-generate-prompt textarea {
+  width: 100%;
+  resize: vertical;
+  font-size: var(--font-ui-small);
+}
+
+.tracecards-generate-problem {
+  color: var(--text-error);
+  font-size: var(--font-ui-small);
+}
+
+.tracecards-ideas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--size-4-1);
+  border-radius: var(--radius-l);
+  background: var(--background-secondary);
+}
+
+.tracecards-idea {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-2) var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+}
+
+.tracecards-idea:not(.is-own):hover {
+  background: var(--background-modifier-hover);
+}
+
+.tracecards-idea.is-own {
+  padding-top: var(--size-4-3);
+  border-top: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+}
+
+.tracecards-idea.is-own input {
+  flex: 1;
+  font-size: var(--font-ui-medium);
+}
+
+.tracecards-idea button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Draw, with Copy prompt under it. */
+.tracecards-idea-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Drawing…, with its spinner: busy, not unavailable. */
+.tracecards-idea button[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+
+.tracecards-idea-text {
+  flex: 1;
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  line-height: 1.45;
+  /* Obsidian turns selection off; an idea can be copied, to change it or draw it elsewhere. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* How the idea brings the card to mind, on a line of its own under it. */
+.tracecards-idea-why {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.4;
+}
+
+/* An idea's number, in the list and on the pictures drawn from it. */
+.tracecards-idea-number,
+.tracecards-picture-number {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  line-height: 20px;
+  text-align: center;
+}
+
+.tracecards-idea-number {
+  display: inline-block;
+  margin-right: var(--size-4-2);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+  vertical-align: 1px;
+}
+
+.tracecards-picture-number {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: white;
+}
+
+/* Ideas being written and pictures being drawn. */
+.tracecards-idea-loading,
+.tracecards-picture-loading {
+  border-radius: var(--radius-m);
+  background: linear-gradient(
+    100deg,
+    var(--background-modifier-hover) 30%,
+    var(--background-modifier-border) 50%,
+    var(--background-modifier-hover) 70%
+  );
+  background-size: 300% 100%;
+  animation: tracecards-shimmer 1.2s linear infinite;
+}
+
+.tracecards-idea-loading {
+  height: 40px;
+  margin: 4px var(--size-4-2);
+}
+
+.tracecards-picture-loading {
+  aspect-ratio: 3 / 2;
+}
+
+@keyframes tracecards-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tracecards-idea-loading,
+  .tracecards-picture-loading {
+    animation: none;
+  }
+}
+
 @container (width < 720px) {
   .tracecards-card-form-body {
     flex-direction: column;

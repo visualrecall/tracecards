@@ -170,6 +170,12 @@ body.is-phone .tracecards-card-modal :is(.modal-header-button, .modal-close-butt
   gap: var(--size-4-2);
 }
 
+/* The default deck icon, before the setting's buttons. */
+.tracecards-setting-icon {
+  display: flex;
+  color: var(--icon-color);
+}
+
 /* Search rows: a card's cover, small, then its title over its deck's name; a deck's
    icon, then its name. */
 .tracecards-search-result {

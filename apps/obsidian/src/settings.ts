@@ -14,13 +14,22 @@ import {
   GAMECRAFTER_KEY_PAGE,
   GEMINI_KEY_PAGE,
   type GenerateSettings,
+  ICONS,
   parseGenerateSettings,
   PIXABAY_KEY_PAGE,
   TITLE_CASES,
   type TitleCase,
 } from "@tracecards/ui";
-import { type App, normalizePath, PluginSettingTab, type SettingDefinitionItem } from "obsidian";
+import {
+  type App,
+  normalizePath,
+  PluginSettingTab,
+  type Setting,
+  type SettingDefinitionItem,
+  setIcon,
+} from "obsidian";
 import type TracecardsPlugin from "./main";
+import { IconSuggestModal } from "./modals";
 
 /** The most cards in a row in the grid view, and the range it can be set to. */
 const GRID_COLUMNS = { min: 1, max: 12 };
@@ -79,6 +88,11 @@ export interface Settings {
   printBack: string;
   /** The part of a custom back to print, or undefined to fill the card with it. */
   printBackCrop: CoverCrop | undefined;
+  /**
+   * The Lucide icon of decks that haven't chosen one of their own, or "" for the default,
+   * Lucide's layers.
+   */
+  deckIcon: string;
   /** Whether to look up, once a day, whether a newer release is out. */
   checkForUpdates: boolean;
   /**
@@ -103,6 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   printFaces: "dark",
   printBack: "default",
   printBackCrop: undefined,
+  deckIcon: "",
   checkForUpdates: true,
   newestVersion: "",
 };
@@ -142,6 +157,7 @@ export function parseSettings(data: unknown): Settings {
         ? saved.printBack
         : DEFAULT_SETTINGS.printBack,
     printBackCrop: parseCrop(saved.printBackCrop),
+    deckIcon: typeof saved.deckIcon === "string" ? saved.deckIcon.trim() : "",
     checkForUpdates:
       typeof saved.checkForUpdates === "boolean"
         ? saved.checkForUpdates
@@ -248,6 +264,12 @@ export class SettingsTab extends PluginSettingTab {
         control: { type: "toggle", key: "switchSidebar" },
       },
       {
+        name: "Default deck icon",
+        desc: "The icon of decks that haven't chosen one of their own.",
+        aliases: ["icon"],
+        render: (setting) => this.renderDeckIcon(setting),
+      },
+      {
         name: "Pixabay API key",
         desc: pixabayDescription(),
         control: { type: "secret", key: "pixabayKey" },
@@ -284,5 +306,33 @@ export class SettingsTab extends PluginSettingTab {
           : value;
     await super.setControlValue(key, valid);
     this.plugin.applySettings();
+  }
+
+  /** The default deck icon, a button to choose another, and one to go back to the default. */
+  private renderDeckIcon(setting: Setting): void {
+    const preview = setting.controlEl.createSpan("tracecards-setting-icon");
+    setIcon(preview, ICONS.deck);
+    setting.addButton((button) =>
+      button.setButtonText("Change…").onClick(() => {
+        new IconSuggestModal(this.app, (icon) => {
+          if (icon !== null) void this.setDeckIcon(setting, icon);
+        }).open();
+      }),
+    );
+    if (this.plugin.settings.deckIcon) {
+      setting.addExtraButton((button) =>
+        button
+          .setIcon(ICONS.reset)
+          .setTooltip("Back to the default")
+          .onClick(() => void this.setDeckIcon(setting, "")),
+      );
+    }
+  }
+
+  private async setDeckIcon(setting: Setting, icon: string): Promise<void> {
+    await this.setControlValue("deckIcon", icon);
+    // Draw the row again, for the reset button.
+    setting.controlEl.empty();
+    this.renderDeckIcon(setting);
   }
 }

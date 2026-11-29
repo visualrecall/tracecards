@@ -8,8 +8,12 @@ export const ICONS = {
    * Lucide icon but the Tracecards mark, which the Obsidian plugin adds under this name.
    */
   tracecards: "tracecards",
-  /** A deck that hasn't chosen an icon, and the Decks panel in the sidebar. */
-  deck: "layers",
+  /**
+   * A deck that hasn't chosen an icon, and the Decks panel in the sidebar. Not a Lucide icon's
+   * name but one the Obsidian plugin adds, drawn as Lucide's layers or the icon its settings
+   * choose instead.
+   */
+  deck: "tracecards-deck",
 
   /** The tab header's buttons that switch to the grid view and to the pad view. */
   gridView: "layout-grid",
@@ -78,4 +82,7 @@ export const ICONS = {
   generate: "paintbrush",
   /** Beside the tip over the card form's text. */
   tip: "lightbulb",
+
+  /** A setting's button that puts back its default. */
+  reset: "rotate-ccw",
 } as const;

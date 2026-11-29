@@ -32,7 +32,6 @@ import {
   Notice,
   Platform,
   requestUrl,
-  setIcon,
   type TFile,
   type WorkspaceLeaf,
 } from "obsidian";
@@ -40,6 +39,7 @@ import { VaultActions } from "./actions";
 import { CardFormModal } from "./CardFormModal";
 import { type CardResume, CardModal } from "./CardModal";
 import { GRID_VIEW_TYPE } from "./GridView";
+import { drawIcon } from "./icon";
 import { PrintModal } from "./PrintModal";
 import { ObsidianPrinting } from "./printing";
 import { SheetModal } from "./SheetModal";
@@ -116,7 +116,7 @@ export class ObsidianHost implements Host {
   };
 
   readonly setIcon = (element: HTMLElement, icon: string): void => {
-    setIcon(element, icon);
+    drawIcon(element, icon);
   };
 
   readonly showMenu = (entries: MenuEntry[], event: MouseEvent, anchor?: HTMLElement): void => {

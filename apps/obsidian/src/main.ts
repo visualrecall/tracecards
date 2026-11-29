@@ -22,7 +22,7 @@ import { registerCanvas } from "./canvas";
 import { DECKS_VIEW_TYPE, DecksView } from "./DecksView";
 import { GRID_VIEW_TYPE, GridView } from "./GridView";
 import { ObsidianHost } from "./host";
-import { registerIcon } from "./icon";
+import { registerIcon, setDefaultDeckIcon } from "./icon";
 import { SIGN_IN_ACTION } from "./printing";
 import { RecentCards } from "./recent";
 import { SearchModal, type SearchMode } from "./SearchModal";
@@ -45,6 +45,8 @@ export default class TracecardsPlugin extends Plugin {
   /** A deck dragged out of the Decks panel, for the Tracecards tab's pad to show where it would go. */
   readonly deckDrop = new ValueStore<DeckDrop | null>(null);
   private recent!: RecentCards;
+  /** The default deck icon as last drawn, from the settings. */
+  private drawnDeckIcon = "";
   private sidebar!: SidebarSwitch;
   /** Newer releases to offer, and what's new after an update. */
   updates!: Updates;
@@ -79,6 +81,8 @@ export default class TracecardsPlugin extends Plugin {
     );
 
     registerIcon();
+    this.drawnDeckIcon = this.settings.deckIcon;
+    setDefaultDeckIcon(this.drawnDeckIcon);
     this.registerView(GRID_VIEW_TYPE, (leaf) => new GridView(leaf, this));
     this.registerView(DECKS_VIEW_TYPE, (leaf) => new DecksView(leaf, this));
     this.addSettingTab(new SettingsTab(this));
@@ -158,6 +162,10 @@ export default class TracecardsPlugin extends Plugin {
   applySettings(): void {
     this.store.setFolder(this.settings.folder);
     for (const doc of this.windowDocuments()) this.styleWindow(doc);
+    if (this.settings.deckIcon !== this.drawnDeckIcon) {
+      this.drawnDeckIcon = this.settings.deckIcon;
+      setDefaultDeckIcon(this.drawnDeckIcon, this.windowDocuments());
+    }
     void this.updates.checkIfDue();
   }
 

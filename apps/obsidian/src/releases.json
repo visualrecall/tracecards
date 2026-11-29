@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.1",
+    "headline": "Choose the icon of decks without one of their own",
+    "notes": [
+      "A deck without an icon of its own shows the layers icon again.",
+      "\"Default deck icon\" in Tracecards' settings picks another one for all of them."
+    ]
+  },
+  {
     "version": "0.9.0",
     "headline": "Generate card covers with your own Gemini key",
     "notes": [

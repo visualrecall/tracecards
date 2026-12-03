@@ -11,18 +11,15 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
   type MouseEvent,
-  useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
-import { bookmarkMenu, newBookmarkUrl, saveBookmark } from "./bookmarkActions";
+import { bookmarkMenu } from "./bookmarkActions";
 import { useHost } from "./host";
 import { Icon } from "./Icon";
 import { ICONS } from "./icons";
-
-/** How long a new bookmark stays highlighted once it's saved. The CSS animation matches it. */
-const NEW_HIGHLIGHT_MS = 1200;
+import { useAddBookmark } from "./useAddBookmark";
 
 /** A site's icon, from Google. The README discloses this, with the other network use. */
 function faviconUrl(host: string): string {
@@ -36,43 +33,9 @@ function faviconUrl(host: string): string {
  * with `phone`, where that would bring up the keyboard before a link is wanted.
  */
 export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean }) {
-  const host = useHost();
-  // URLs just added. Each is shown faded at the end of the list until the card has it, then
-  // highlighted for a moment. The ref has them without waiting for a render, so
-  // two quick pastes are checked against each other.
-  const [added, setAddedState] = useState<string[]>([]);
-  const addedNow = useRef<string[]>([]);
-  const setAdded = useCallback((change: (urls: string[]) => string[]) => {
-    addedNow.current = change(addedNow.current);
-    setAddedState(addedNow.current);
-  }, []);
-  // Saves go one after another, so each reads the file the one before it wrote.
-  const saves = useRef(Promise.resolve());
-
-  const add = (input: string): boolean => {
-    const url = newBookmarkUrl(host, card, input, addedNow.current);
-    if (url === null) return false;
-    setAdded((urls) => [...urls, url]);
-    const save = saves.current.then(() => saveBookmark(host, card, url));
-    saves.current = save.then(() => undefined);
-    void save.then((saved) => {
-      if (!saved) setAdded((urls) => urls.filter((other) => other !== url));
-    });
-    return true;
-  };
-
-  useEffect(() => {
-    const shown = added.filter((url) => card.bookmarks.some((bookmark) => bookmark.url === url));
-    if (shown.length === 0) return;
-    const timer = window.setTimeout(
-      () => setAdded((urls) => urls.filter((url) => !shown.includes(url))),
-      NEW_HIGHLIGHT_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [added, card.bookmarks, setAdded]);
+  const { add, added, saving } = useAddBookmark(card);
 
   const bookmarks = [...card.bookmarks].sort((a, b) => Number(b.primary) - Number(a.primary));
-  const saving = added.filter((url) => !card.bookmarks.some((bookmark) => bookmark.url === url));
   return (
     <>
       <AddBookmark onAdd={add} focus={!phone} />
@@ -99,10 +62,21 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
 }
 
 /**
- * The "Add a new link" bar. Enter adds what's typed, and pasting a web address adds it
- * without putting it in the field. With `focus`, it has the focus while the tab is shown.
+ * The "Add a new link" bar, or another tab's like it. Enter adds what's typed, and pasting a web
+ * address adds it without putting it in the field. With `focus`, it has the focus while the tab
+ * is shown.
  */
-function AddBookmark({ onAdd, focus }: { onAdd: (input: string) => boolean; focus: boolean }) {
+export function AddBookmark({
+  onAdd,
+  focus,
+  placeholder = "Add a new link…",
+  label = "Add a link",
+}: {
+  onAdd: (input: string) => boolean;
+  focus: boolean;
+  placeholder?: string;
+  label?: string;
+}) {
   const [value, setValue] = useState("");
   const field = useRef<HTMLInputElement>(null);
 
@@ -130,8 +104,8 @@ function AddBookmark({ onAdd, focus }: { onAdd: (input: string) => boolean; focu
         ref={field}
         type="text"
         value={value}
-        placeholder="Add a new link…"
-        aria-label="Add a link"
+        placeholder={placeholder}
+        aria-label={label}
         spellCheck={false}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={onKeyDown}
@@ -191,7 +165,7 @@ function BookmarkRow({ card, bookmark, state }: BookmarkRowProps) {
   );
 }
 
-function scrollIntoView(element: HTMLElement | null): void {
+export function scrollIntoView(element: HTMLElement | null): void {
   element?.scrollIntoView({ block: "nearest" });
 }
 

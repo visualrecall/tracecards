@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { videoId } from "../src";
+import { videoId, videoStart } from "../src";
 
 describe("videoId", () => {
   it.each([
@@ -30,5 +30,23 @@ describe("videoId", () => {
     "youtu.be/abcdefghijk",
   ])("ignores %s", (url) => {
     expect(videoId(url)).toBeUndefined();
+  });
+});
+
+describe("videoStart", () => {
+  it.each([
+    ["https://youtu.be/abcdefghijk?t=95", 95],
+    ["https://youtu.be/abcdefghijk?t=95s", 95],
+    ["https://youtube.com/watch?v=abcdefghijk&t=1m35s", 95],
+    ["https://youtube.com/watch?v=abcdefghijk&t=1h2m3s", 3723],
+    ["https://youtube.com/watch?v=abcdefghijk&t=2m", 120],
+    ["https://www.youtube.com/embed/abcdefghijk?start=10", 10],
+    ["https://www.youtube.com/watch?v=abcdefghijk#t=42", 42],
+    ["https://youtu.be/abcdefghijk", 0],
+    ["https://youtu.be/abcdefghijk?t=soon", 0],
+    ["https://youtu.be/abcdefghijk?t=", 0],
+    ["not a url", 0],
+  ])("reads %s as %i seconds", (url, seconds) => {
+    expect(videoStart(url)).toBe(seconds);
   });
 });

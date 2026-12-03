@@ -42,4 +42,4 @@ export type { FeedRelease, UpdateFeed, UpdateOffer } from "./updates";
 export { isNewerVersion, isVersion } from "./versions";
 export { ATTACHMENTS, buildVault, cardDeckName, DECK_FILE, findCard, isCardPath } from "./vault";
 export type { VaultEntry } from "./vault";
-export { videoId, videoThumbnail } from "./youtube";
+export { videoId, videoStart, videoThumbnail } from "./youtube";

@@ -1,4 +1,4 @@
-import { CardScreen, HostContext, isEditingFace, ValueStore } from "@tracecards/ui";
+import { CardScreen, isEditingFace, ValueStore } from "@tracecards/ui";
 import {
   type App,
   type EventRef,
@@ -11,13 +11,13 @@ import {
   type TFile,
   WorkspaceLeaf,
 } from "obsidian";
-import { StrictMode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import type { ObsidianHost } from "./host";
 import { type FollowedLink, followLinks } from "./links";
 import type { RecentCards } from "./recent";
 import type { VaultStore } from "./store";
+import { screen } from "./screen";
 
 /** A card the modal showed before a link was followed, and where its note was scrolled to. */
 interface Visit {
@@ -157,20 +157,19 @@ export class CardModal extends Modal {
     // Rendered synchronously, so the note is in the page when the editor is focused.
     flushSync(() =>
       root.render(
-        <StrictMode>
-          <HostContext value={this.host}>
-            <CardScreen
-              key={this.shown}
-              store={this.store}
-              path={this.path}
-              note={view.containerEl}
-              onBack={this.history.length > 0 ? this.goBack : undefined}
-              focusNote={() => view.editor.focus()}
-              phone={Platform.isPhone}
-              onClose={() => this.close()}
-            />
-          </HostContext>
-        </StrictMode>,
+        screen(
+          this.host,
+          <CardScreen
+            key={this.shown}
+            store={this.store}
+            path={this.path}
+            note={view.containerEl}
+            onBack={this.history.length > 0 ? this.goBack : undefined}
+            focusNote={() => view.editor.focus()}
+            phone={Platform.isPhone}
+            onClose={() => this.close()}
+          />,
+        ),
       ),
     );
   }

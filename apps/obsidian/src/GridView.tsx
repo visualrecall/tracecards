@@ -2,7 +2,6 @@ import { cardDeckName } from "@tracecards/core";
 import {
   focusDeckMode,
   GridScreen,
-  HostContext,
   ICONS,
   type Layout,
   newCard,
@@ -19,10 +18,10 @@ import {
   type ViewStateResult,
   type WorkspaceLeaf,
 } from "obsidian";
-import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { modKey } from "./host";
 import type TracecardsPlugin from "./main";
+import { screen } from "./screen";
 
 /** Never renamed: saved workspaces refer to it, and a tab of an unknown type can't open. */
 export const GRID_VIEW_TYPE = "tracecards-grid";
@@ -259,27 +258,26 @@ export class GridView extends ItemView {
       setTooltip(this.layoutButton, label);
     }
     this.root?.render(
-      <StrictMode>
-        <HostContext value={host}>
-          <GridScreen
-            store={store}
-            deck={this.deck}
-            onDeckChange={this.selectDeck}
-            layout={this.layout}
-            onLayoutChange={this.setLayout}
-            pages={this.pages}
-            onPageChange={this.changePage}
-            reveal={this.reveal}
-            onRevealed={this.revealed}
-            onNewCard={() => void this.newCard()}
-            onSearchDecks={() => this.plugin.search("decks")}
-            onCardDropChange={(drop) => this.plugin.cardDrop.set(drop)}
-            deckDrop={this.plugin.deckDrop}
-            titleSlot={this.titleSlot}
-            phone={this.phone ? { view: this.phoneView } : undefined}
-          />
-        </HostContext>
-      </StrictMode>,
+      screen(
+        host,
+        <GridScreen
+          store={store}
+          deck={this.deck}
+          onDeckChange={this.selectDeck}
+          layout={this.layout}
+          onLayoutChange={this.setLayout}
+          pages={this.pages}
+          onPageChange={this.changePage}
+          reveal={this.reveal}
+          onRevealed={this.revealed}
+          onNewCard={() => void this.newCard()}
+          onSearchDecks={() => this.plugin.search("decks")}
+          onCardDropChange={(drop) => this.plugin.cardDrop.set(drop)}
+          deckDrop={this.plugin.deckDrop}
+          titleSlot={this.titleSlot}
+          phone={this.phone ? { view: this.phoneView } : undefined}
+        />,
+      ),
     );
   }
 }

@@ -2,15 +2,14 @@ import {
   CardForm,
   type CardFormRequest,
   DISCARD_CHANGES,
-  HostContext,
   PICTURE_SOURCE_EVENT,
 } from "@tracecards/ui";
 import { type App, Modal } from "obsidian";
-import { StrictMode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import type { ObsidianHost } from "./host";
 import { confirmModal } from "./modals";
+import { screen } from "./screen";
 
 /**
  * The card form in a modal that nearly fills the window, for a new card or editing one. The form
@@ -55,20 +54,19 @@ export class CardFormModal extends Modal {
     // Rendered synchronously, so the title field can take the focus straight away.
     flushSync(() =>
       root.render(
-        <StrictMode>
-          <HostContext value={this.host}>
-            <CardForm
-              request={this.form}
-              onDirtyChange={(dirty) => {
-                this.dirty = dirty;
-              }}
-              onSaved={() => {
-                this.dirty = false;
-                this.close();
-              }}
-            />
-          </HostContext>
-        </StrictMode>,
+        screen(
+          this.host,
+          <CardForm
+            request={this.form}
+            onDirtyChange={(dirty) => {
+              this.dirty = dirty;
+            }}
+            onSaved={() => {
+              this.dirty = false;
+              this.close();
+            }}
+          />,
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import { findCard } from "@tracecards/core";
-import { CARD_SIZE, CardFace, HostContext, ICONS, useHost } from "@tracecards/ui";
+import { CARD_SIZE, CardFace, ICONS, useHost } from "@tracecards/ui";
 import { Component, setIcon, setTooltip, type TFile } from "obsidian";
-import { StrictMode, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
   type Canvas,
@@ -13,6 +13,7 @@ import {
 } from "./canvasInternals";
 import type TracecardsPlugin from "./main";
 import type { VaultStore } from "./store";
+import { screen } from "./screen";
 
 /** On the Tracecards button in each canvas's toolbar. */
 const BUTTON_CLASS = "tracecards-canvas-button";
@@ -95,13 +96,7 @@ class CanvasCardEmbed extends Component implements Embed {
     // Nodes made elsewhere, such as by Obsidian's "Add note from vault", are square at first.
     lockShape(this.plugin.app, this.containerEl, CARD_SIZE);
     this.root = createRoot(this.containerEl.createDiv("tracecards-canvas-card"));
-    this.root.render(
-      <StrictMode>
-        <HostContext value={host}>
-          <CanvasCard store={store} file={this.file} />
-        </HostContext>
-      </StrictMode>,
-    );
+    this.root.render(screen(host, <CanvasCard store={store} file={this.file} />));
   }
 
   override onunload(): void {

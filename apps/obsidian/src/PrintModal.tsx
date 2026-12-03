@@ -1,9 +1,9 @@
 import type { Deck } from "@tracecards/core";
-import { HostContext, PrintDialog } from "@tracecards/ui";
+import { PrintDialog } from "@tracecards/ui";
 import { type App, Modal } from "obsidian";
-import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ObsidianHost } from "./host";
+import { screen } from "./screen";
 
 /** The dialog that prints a deck: as a PDF to print at home, or through Game Crafter. */
 export class PrintModal extends Modal {
@@ -21,11 +21,7 @@ export class PrintModal extends Modal {
     this.containerEl.addClass("tracecards-print-modal");
     this.root = createRoot(this.contentEl);
     this.root.render(
-      <StrictMode>
-        <HostContext value={this.host}>
-          <PrintDialog deck={this.deck} onClose={() => this.close()} />
-        </HostContext>
-      </StrictMode>,
+      screen(this.host, <PrintDialog deck={this.deck} onClose={() => this.close()} />),
     );
   }
 

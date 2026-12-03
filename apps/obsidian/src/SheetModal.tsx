@@ -1,8 +1,8 @@
-import { HostContext, type Sheet } from "@tracecards/ui";
+import type { Sheet } from "@tracecards/ui";
 import { type App, Modal, Platform } from "obsidian";
-import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ObsidianHost } from "./host";
+import { screen } from "./screen";
 
 /** How much of what's below the fold shows, so it's clear there's more: the whole of what comes
     next (the heading of the other decks) and this much room under it, or this much of it when
@@ -39,9 +39,10 @@ export class SheetModal extends Modal {
     this.setTitle(this.sheet.title);
     this.root = createRoot(this.contentEl);
     this.root.render(
-      <StrictMode>
-        <HostContext value={this.host}>{this.sheet.render(() => this.close())}</HostContext>
-      </StrictMode>,
+      screen(
+        this.host,
+        this.sheet.render(() => this.close()),
+      ),
     );
     // Once React has drawn the sheet, so its heights are known.
     if (Platform.isPhone) this.modalEl.win.requestAnimationFrame(() => this.makePullable());

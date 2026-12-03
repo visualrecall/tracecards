@@ -1,8 +1,8 @@
-import { DeckListPanel, HostContext, ICONS } from "@tracecards/ui";
+import { DeckListPanel, ICONS } from "@tracecards/ui";
 import { ItemView, Platform, type WorkspaceLeaf } from "obsidian";
-import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type TracecardsPlugin from "./main";
+import { screen } from "./screen";
 
 /** Never renamed: saved workspaces refer to it, and a tab of an unknown type can't open. */
 export const DECKS_VIEW_TYPE = "tracecards-decks";
@@ -41,19 +41,18 @@ export class DecksView extends ItemView {
     const { host, store, selection, cardDrop, deckDrop } = this.plugin;
     this.root = createRoot(this.contentEl);
     this.root.render(
-      <StrictMode>
-        <HostContext value={host}>
-          <DeckListPanel
-            store={store}
-            selection={selection}
-            cardDrop={cardDrop}
-            onDeckDropChange={(drop) => deckDrop.set(drop)}
-            // The focus stays in the panel for its keys, but on phones and tablets the tab takes
-            // it, which closes the drawer over it (unless it's pinned), as opening a note does.
-            onSelect={(name) => void this.plugin.openGrid(name, { focus: Platform.isMobile })}
-          />
-        </HostContext>
-      </StrictMode>,
+      screen(
+        host,
+        <DeckListPanel
+          store={store}
+          selection={selection}
+          cardDrop={cardDrop}
+          onDeckDropChange={(drop) => deckDrop.set(drop)}
+          // The focus stays in the panel for its keys, but on phones and tablets the tab takes
+          // it, which closes the drawer over it (unless it's pinned), as opening a note does.
+          onSelect={(name) => void this.plugin.openGrid(name, { focus: Platform.isMobile })}
+        />,
+      ),
     );
   }
 

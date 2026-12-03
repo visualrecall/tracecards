@@ -2179,39 +2179,26 @@
 }
 
 /*
- * The "Add a new link" bar, with its "+", drawn as Obsidian draws text fields, since a
- * borderless well looks like a button. The placeholder goes once the field has the focus.
+ * The "Add a link" bar, with its "+": a faint fill and a thin outline, with no focus ring, since
+ * the field has the focus as the tab shows. Its border darkens a little on hover and focus.
  */
 .tracecards-add-bookmark {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 36px;
   margin-bottom: var(--size-4-2);
   padding: 0 var(--size-4-3);
-  border: var(--input-border-width) solid var(--background-modifier-border);
+  border: var(--border-width) solid var(--background-modifier-border);
   border-radius: var(--input-radius);
-  background: var(--background-modifier-form-field);
-  color: var(--text-faint);
+  background: color-mix(in srgb, var(--text-normal) 4%, transparent);
+  color: var(--text-muted);
   cursor: text;
-  transition:
-    border-color var(--anim-duration-fast) ease-in-out,
-    box-shadow var(--anim-duration-fast) ease-in-out;
+  transition: border-color var(--anim-duration-fast) ease-in-out;
 }
 
-.tracecards-add-bookmark:hover {
+.tracecards-add-bookmark:is(:hover, :focus-within) {
   border-color: var(--background-modifier-border-hover);
-  background: var(--background-modifier-form-field-hover);
-}
-
-.tracecards-add-bookmark:focus-within {
-  border-color: var(--background-modifier-border-focus);
-  background: var(--background-modifier-form-field);
-  box-shadow: 0 0 0 var(--input-border-width-focus) var(--background-modifier-border-focus);
-}
-
-.tracecards-add-bookmark input:focus::placeholder {
-  color: transparent;
 }
 
 .tracecards-add-bookmark .tracecards-icon svg {

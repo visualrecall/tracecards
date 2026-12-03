@@ -96,14 +96,14 @@ export function linkBookmarks(card: Card): Bookmark[] {
 }
 
 /**
- * The "Add a new link" bar, or another tab's like it. Enter adds what's typed, and pasting a web
+ * The "Add a link…" bar, or another tab's like it. Enter adds what's typed, and pasting a web
  * address adds it without putting it in the field. With `focus`, it has the focus while the tab
  * is shown.
  */
 export function AddBookmark({
   onAdd,
   focus,
-  placeholder = "Add a new link…",
+  placeholder = "Add a link…",
   label = "Add a link",
 }: {
   onAdd: (input: string) => boolean;

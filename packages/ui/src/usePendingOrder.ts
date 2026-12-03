@@ -1,5 +1,5 @@
 import { planReorder } from "@tracecards/core";
-import { useRef, useState } from "react";
+import { usePendingSaves } from "./usePendingSaves";
 
 /** Something that can be reordered: decks and cards. */
 interface Ranked {
@@ -12,19 +12,11 @@ export interface RankUpdate<T> {
   rank: number;
 }
 
-/**
- * How long a reorder keeps showing after its saves finish, at most, if the vault never catches up
- * with it (such as when the file is changed elsewhere meanwhile).
- */
-const SETTLE_MS = 3000;
-
-interface Pending {
+interface Plan {
   /** The items' keys in the order to show. */
   order: readonly string[];
   /** The ranks saved or being saved, by key. */
   ranks: ReadonlyMap<string, number>;
-  /** How many saves haven't finished. */
-  saving: number;
 }
 
 /**
@@ -38,32 +30,17 @@ export function usePendingOrder<T extends Ranked>(
   key: (item: T) => string,
   save: (updates: RankUpdate<T>[]) => Promise<boolean>,
 ): [shown: readonly T[], move: (from: number, to: number) => void] {
-  const [pending, setPending] = useState<Pending | null>(null);
-  const queue = useRef(Promise.resolve());
+  const { plan: pending, saving, clear, start } = usePendingSaves<Plan>();
 
   // Once the saves are done and the vault has caught up, its own order is the same.
-  if (pending && pending.saving === 0 && hasRanks(items, key, pending.ranks)) setPending(null);
+  if (pending && saving === 0 && hasRanks(items, key, pending.ranks)) clear();
   const shown = pending ? arrange(items, pending.order, key) : items;
 
   const move = (from: number, to: number) => {
     const planned = planMove(shown, key, pending?.ranks, from, to);
     if (!planned) return;
     const { order, ranks, updates } = planned;
-    setPending((current) => ({ order, ranks, saving: (current?.saving ?? 0) + 1 }));
-
-    queue.current = queue.current.then(async () => {
-      if (!(await save(updates).catch(() => false))) {
-        // Show what the vault has: some of the ranks may not have been saved.
-        setPending(null);
-        return;
-      }
-      setPending((current) => current && { ...current, saving: current.saving - 1 });
-      window.setTimeout(() => {
-        setPending((current) =>
-          current?.order === order && current.saving === 0 ? null : current,
-        );
-      }, SETTLE_MS);
-    });
+    start({ order, ranks }, () => save(updates));
   };
 
   return [shown, move];

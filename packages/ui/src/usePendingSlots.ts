@@ -1,18 +1,13 @@
 import type { Deck } from "@tracecards/core";
-import { useRef, useState } from "react";
 import type { DeckUpdate } from "./host";
 import { moveItem } from "./usePendingOrder";
+import { usePendingSaves } from "./usePendingSaves";
 
-/** How long a move keeps showing after its saves finish, at most, if the vault never catches up. */
-const SETTLE_MS = 3000;
-
-interface Pending {
+interface Plan {
   /** The decks' names by slot, null for an empty slot, as they're to be shown. */
   order: readonly (string | null)[];
   /** The slots saved or being saved, from 1, by deck name. */
   saved: ReadonlyMap<string, number>;
-  /** How many saves haven't finished. */
-  saving: number;
 }
 
 /**
@@ -27,14 +22,13 @@ export function usePendingSlots<T extends Deck>(
   slots: readonly (T | undefined)[],
   save: (updates: DeckUpdate[]) => Promise<boolean>,
 ): [shown: readonly (T | undefined)[], move: (from: number, to: number) => void] {
-  const [pending, setPending] = useState<Pending | null>(null);
-  const queue = useRef(Promise.resolve());
+  const { plan: pending, saving, clear, start } = usePendingSaves<Plan>();
 
   const names = slots.map((deck) => deck?.name ?? null);
   // Once the saves are done and the vault has caught up, its own slots are the same. A deck
   // attached or detached meanwhile makes the arrangement out of date, so the vault's is shown.
-  if (pending && (pending.saving === 0 ? same(names, pending.order) : !sameDecks(names, pending))) {
-    setPending(null);
+  if (pending && (saving === 0 ? same(names, pending.order) : !sameDecks(names, pending))) {
+    clear();
   }
   const shown = pending ? arrange(slots, pending.order) : slots;
 
@@ -49,21 +43,7 @@ export function usePendingSlots<T extends Deck>(
     });
     if (updates.length === 0) return;
     const order = next.map((deck) => deck?.name ?? null);
-    setPending((current) => ({ order, saved, saving: (current?.saving ?? 0) + 1 }));
-
-    queue.current = queue.current.then(async () => {
-      if (!(await save(updates).catch(() => false))) {
-        // Show what the vault has: some of the slots may not have been saved.
-        setPending(null);
-        return;
-      }
-      setPending((current) => current && { ...current, saving: current.saving - 1 });
-      window.setTimeout(() => {
-        setPending((current) =>
-          current?.order === order && current.saving === 0 ? null : current,
-        );
-      }, SETTLE_MS);
-    });
+    start({ order, saved }, () => save(updates));
   };
 
   return [shown, move];
@@ -74,7 +54,7 @@ function same(a: readonly (string | null)[], b: readonly (string | null)[]): boo
 }
 
 /** Whether the pad holds the same decks as the pending arrangement, in whatever slots. */
-function sameDecks(names: readonly (string | null)[], pending: Pending): boolean {
+function sameDecks(names: readonly (string | null)[], pending: Plan): boolean {
   const onPad = names.filter((name) => name !== null);
   const planned = new Set(pending.order.filter((name) => name !== null));
   return onPad.length === planned.size && onPad.every((name) => planned.has(name));

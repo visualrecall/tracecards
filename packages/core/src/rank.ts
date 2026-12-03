@@ -70,6 +70,18 @@ export function rankAtEnd(items: readonly { rank?: number | undefined }[]): numb
   return last === undefined ? undefined : after(last);
 }
 
+/**
+ * The rank for an item added before the first of `items`, which must be in display order, as a
+ * card moved into a deck: the whole number below the first item's rank, or 1 when nothing is
+ * ranked, since unranked items sort after ranked ones. Undefined when there are no items: the
+ * added item then has no rank. Either way only the added item is written.
+ */
+export function rankAtStart(items: readonly { rank?: number | undefined }[]): number | undefined {
+  if (items.length === 0) return undefined;
+  const first = items[0]?.rank;
+  return first === undefined ? 1 : before(first);
+}
+
 /** The first whole number after `rank`, or 1 at the start of the list. */
 function after(rank: number | undefined): number {
   return rank === undefined ? 1 : Math.floor(rank) + 1;

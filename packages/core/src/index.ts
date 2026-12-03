@@ -32,7 +32,7 @@ export {
   setRank,
 } from "./mutations";
 export type { BookmarkFields, Frontmatter, NewCardFields } from "./mutations";
-export { planReorder, rankAtEnd } from "./rank";
+export { planReorder, rankAtEnd, rankAtStart } from "./rank";
 export type { RankWrite } from "./rank";
 export { validateTitle } from "./title";
 export type { TitleCheck, TitleKind, TitleProblem } from "./title";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planReorder, rankAtEnd } from "../src";
+import { planReorder, rankAtEnd, rankAtStart } from "../src";
 
 /** Items with these ranks, in display order. `undefined` is an item without a rank. */
 const items = (...ranks: (number | undefined)[]) => ranks.map((rank) => ({ rank }));
@@ -84,5 +84,21 @@ describe("rankAtEnd", () => {
 
   it("gives no rank in an empty deck", () => {
     expect(rankAtEnd([])).toBeUndefined();
+  });
+});
+
+describe("rankAtStart", () => {
+  it("gives the whole number below the first item's rank", () => {
+    expect(rankAtStart([{ rank: 1 }, { rank: 2 }])).toBe(0);
+    expect(rankAtStart([{ rank: 2.5 }, { rank: 3 }])).toBe(2);
+    expect(rankAtStart([{ rank: -1 }])).toBe(-2);
+  });
+
+  it("gives 1 when nothing is ranked, so the added item sorts before the unranked", () => {
+    expect(rankAtStart([{}, {}])).toBe(1);
+  });
+
+  it("gives no rank in an empty deck", () => {
+    expect(rankAtStart([])).toBeUndefined();
   });
 });

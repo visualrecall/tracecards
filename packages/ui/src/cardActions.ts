@@ -1,6 +1,7 @@
 import {
   type Card,
   cardDeckName,
+  findCardDeck,
   type Deck,
   planReorder,
   rankAtEnd,
@@ -127,7 +128,7 @@ export async function moveCard(
  * does. Resolves to whether it was saved, and to true when the card is already last.
  */
 export function moveToEnd(host: Host, decks: readonly Deck[], card: Card): Promise<boolean> {
-  const cards = decks.find((deck) => deck.name === cardDeckName(card.path))?.cards ?? [];
+  const cards = findCardDeck(decks, card.path)?.cards ?? [];
   const index = cards.findIndex((candidate) => candidate.path === card.path);
   const writes = index === -1 ? [] : planReorder(cards, index, cards.length - 1);
   if (writes.length === 0) return Promise.resolve(true);
@@ -250,7 +251,7 @@ export function cardTitleProblem(input: string, deck: Deck, current?: Card): str
 
 /** Shows the card form for the card, which renames it and changes its description and cover. */
 async function editCard(host: Host, decks: readonly Deck[], card: Card): Promise<void> {
-  const deck = decks.find((candidate) => candidate.name === cardDeckName(card.path));
+  const deck = findCardDeck(decks, card.path);
   if (!deck) return;
   await host.showCardForm({
     card,

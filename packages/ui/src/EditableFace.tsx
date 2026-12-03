@@ -1,4 +1,4 @@
-import { type Card, cardDeckName, type Deck } from "@tracecards/core";
+import { type Card, type Deck, findCardDeck } from "@tracecards/core";
 import {
   type KeyboardEvent,
   type MouseEvent,
@@ -37,7 +37,7 @@ export function isEditingFace(element: Element | null): boolean {
  */
 export function EditableFace({ card, decks }: { card: Card; decks: readonly Deck[] }) {
   const host = useHost();
-  const deck = decks.find((candidate) => candidate.name === cardDeckName(card.path));
+  const deck = findCardDeck(decks, card.path);
   return (
     <CardFace
       card={card}

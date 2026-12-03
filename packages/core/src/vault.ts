@@ -23,10 +23,15 @@ export function cardDeckName(cardPath: string): string {
   return cardPath.slice(0, cardPath.indexOf("/"));
 }
 
+/** The deck holding the card at this path, relative to the vault root. */
+export function findCardDeck(decks: readonly Deck[], path: string): Deck | undefined {
+  const deckName = cardDeckName(path);
+  return decks.find((deck) => deck.name === deckName);
+}
+
 /** The card at this path, relative to the vault root, looked for in its deck only. */
 export function findCard(decks: readonly Deck[], path: string): Card | undefined {
-  const deckName = cardDeckName(path);
-  return decks.find((deck) => deck.name === deckName)?.cards.find((card) => card.path === path);
+  return findCardDeck(decks, path)?.cards.find((card) => card.path === path);
 }
 
 /**

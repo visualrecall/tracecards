@@ -8,7 +8,7 @@
 <h3 align="center">Picture-code your knowledge</h3>
 
 <p align="center">
-  Cards help you vividly recall and use your notes. Stored as plain Markdown.
+  Cards help you quickly recall and use your notes. Stored as plain Markdown.
 </p>
 
 <p align="center">

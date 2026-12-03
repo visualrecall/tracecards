@@ -51,6 +51,9 @@ import type { VaultStore } from "./store";
 
 const IMAGE_EXTENSIONS = new Set(["avif", "bmp", "gif", "jpeg", "jpg", "png", "svg", "webp"]);
 
+/** How many cards a reorder saves at once, such as when it renumbers a whole deck. */
+const CARD_WRITES_AT_ONCE = 16;
+
 /** The screens' access to Obsidian. */
 export class ObsidianHost implements Host {
   private readonly actions: VaultActions;
@@ -221,8 +224,12 @@ export class ObsidianHost implements Host {
 
   readonly updateCards = (updates: CardUpdate[]): Promise<boolean> =>
     this.attempt("Couldn't save the card", async () => {
-      for (const { card, ...fields } of updates) {
-        await this.actions.updateCard(card, fields);
+      // Several at a time, as each is its own file, but not a whole deck's worth at once.
+      for (let start = 0; start < updates.length; start += CARD_WRITES_AT_ONCE) {
+        const batch = updates.slice(start, start + CARD_WRITES_AT_ONCE);
+        await Promise.all(
+          batch.map(({ card, ...fields }) => this.actions.updateCard(card, fields)),
+        );
       }
     });
 

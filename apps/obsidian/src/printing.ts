@@ -132,24 +132,16 @@ export class ObsidianPrinting implements Printing {
 
   readonly faceTheme = (): FaceTheme => this.plugin.settings.printFaces;
 
-  readonly setFaceTheme = (theme: FaceTheme): void => {
-    this.plugin.settings.printFaces = theme;
-    void this.plugin.saveData(this.plugin.settings);
-  };
+  readonly setFaceTheme = (theme: FaceTheme): void => this.plugin.saveSetting("printFaces", theme);
 
   readonly chosenBack = (): string => this.plugin.settings.printBack;
 
-  readonly setChosenBack = (id: string): void => {
-    this.plugin.settings.printBack = id;
-    void this.plugin.saveData(this.plugin.settings);
-  };
+  readonly setChosenBack = (id: string): void => this.plugin.saveSetting("printBack", id);
 
   readonly backCrop = (): CoverCrop | undefined => this.plugin.settings.printBackCrop;
 
-  readonly setBackCrop = (crop: CoverCrop | undefined): void => {
-    this.plugin.settings.printBackCrop = crop;
-    void this.plugin.saveData(this.plugin.settings);
-  };
+  readonly setBackCrop = (crop: CoverCrop | undefined): void =>
+    this.plugin.saveSetting("printBackCrop", crop);
 
   readonly backUrl = (id: string): string | null => {
     const file = this.backFile(id);

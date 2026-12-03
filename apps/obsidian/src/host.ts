@@ -172,10 +172,8 @@ export class ObsidianHost implements Host {
 
   readonly generateSettings = (): GenerateSettings => this.plugin.settings.generate;
 
-  readonly saveGenerateSettings = (settings: GenerateSettings): void => {
-    this.plugin.settings.generate = settings;
-    void this.plugin.saveData(this.plugin.settings);
-  };
+  readonly saveGenerateSettings = (settings: GenerateSettings): void =>
+    this.plugin.saveSetting("generate", settings);
 
   readonly titleCase = (): TitleCase => this.plugin.settings.titleCase;
 

@@ -158,6 +158,12 @@ export default class TracecardsPlugin extends Plugin {
     this.updates.refresh();
   }
 
+  /** Saves one setting that a screen changed, such as the print dialog's last choice. */
+  saveSetting<K extends keyof Settings>(key: K, value: Settings[K]): void {
+    this.settings[key] = value;
+    void this.saveData(this.settings);
+  }
+
   /** Applies changed settings. The settings tab calls it after saving. */
   applySettings(): void {
     this.store.setFolder(this.settings.folder);

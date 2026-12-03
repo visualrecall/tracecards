@@ -137,18 +137,13 @@ export function parseSettings(data: unknown): Settings {
     settingsVersion: version,
     folder: isVaultRoot(folder) ? DEFAULT_SETTINGS.folder : folder,
     gridColumns: gridColumns(saved.gridColumns),
-    switchSidebar:
-      typeof saved.switchSidebar === "boolean"
-        ? saved.switchSidebar
-        : DEFAULT_SETTINGS.switchSidebar,
+    switchSidebar: bool(saved.switchSidebar, DEFAULT_SETTINGS.switchSidebar),
     titleCase: TITLE_CASES.find((each) => each === saved.titleCase) ?? DEFAULT_TITLE_CASE,
-    pixabayKey: typeof saved.pixabayKey === "string" ? saved.pixabayKey : "",
-    geminiKey: typeof saved.geminiKey === "string" ? saved.geminiKey : "",
+    pixabayKey: text(saved.pixabayKey),
+    geminiKey: text(saved.geminiKey),
     generate: parseGenerateSettings(saved.generate),
-    gameCrafterPublicKey:
-      typeof saved.gameCrafterPublicKey === "string" ? saved.gameCrafterPublicKey.trim() : "",
-    gameCrafterPrivateKey:
-      typeof saved.gameCrafterPrivateKey === "string" ? saved.gameCrafterPrivateKey : "",
+    gameCrafterPublicKey: text(saved.gameCrafterPublicKey).trim(),
+    gameCrafterPrivateKey: text(saved.gameCrafterPrivateKey),
     printFaces:
       FACE_THEMES.find((theme) => theme === saved.printFaces) ?? DEFAULT_SETTINGS.printFaces,
     // A custom back, or else the default, which is the only design.
@@ -157,13 +152,20 @@ export function parseSettings(data: unknown): Settings {
         ? saved.printBack
         : DEFAULT_SETTINGS.printBack,
     printBackCrop: parseCrop(saved.printBackCrop),
-    deckIcon: typeof saved.deckIcon === "string" ? saved.deckIcon.trim() : "",
-    checkForUpdates:
-      typeof saved.checkForUpdates === "boolean"
-        ? saved.checkForUpdates
-        : DEFAULT_SETTINGS.checkForUpdates,
+    deckIcon: text(saved.deckIcon).trim(),
+    checkForUpdates: bool(saved.checkForUpdates, DEFAULT_SETTINGS.checkForUpdates),
     newestVersion: isVersion(saved.newestVersion) ? saved.newestVersion : "",
   };
+}
+
+/** A saved yes or no, or the default when it's something else. */
+function bool(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+/** A saved text, or empty when it's something else. */
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
 
 /**

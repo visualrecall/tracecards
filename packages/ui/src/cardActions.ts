@@ -1,4 +1,11 @@
-import { type Card, cardDeckName, type Deck, rankAtEnd, validateTitle } from "@tracecards/core";
+import {
+  type Card,
+  cardDeckName,
+  type Deck,
+  rankAtEnd,
+  rankAtStart,
+  validateTitle,
+} from "@tracecards/core";
 import type { CardEdit, Confirmation, Host, MenuEntry } from "./host";
 import { ICONS } from "./icons";
 import { titleProblemMessage } from "./titles";
@@ -86,8 +93,8 @@ export function cardMenu(
 }
 
 /**
- * Moves the card to the end of `deck`, unless a card there has the same title. `onLeave` is called
- * just before. Resolves to whether it moved.
+ * Moves the card to the start of `deck`, unless a card there has the same title. `onLeave` is
+ * called just before. Resolves to whether it moved.
  */
 export async function moveCard(
   host: Host,
@@ -101,7 +108,7 @@ export async function moveCard(
     return false;
   }
   onLeave?.();
-  return host.moveCard(card, deck, rankAtEnd(deck.cards));
+  return host.moveCard(card, deck, rankAtStart(deck.cards));
 }
 
 /** Why the card can't move to `deck`, or null when it can. */

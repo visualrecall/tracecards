@@ -160,7 +160,7 @@ export function DeckPad({
                 onActivate={activate}
                 onMenu={onMenu}
                 drop={
-                  cardDrop?.zone !== "pad" || deck.name === selected
+                  cardDrop?.zone !== "pad"
                     ? null
                     : deck.name === cardDrop.target
                       ? "target"

@@ -97,8 +97,9 @@ interface ZoneElement {
  * page or move two rows, Enter or Space opens a card, and Esc goes back to deck mode (see
  * `GridScreen`). Only the current card is in the tab order, so Tab leaves the grid in one step.
  * Cards can be dragged to reorder them among the cards showing, or moved with Alt and the arrow
- * keys, which can take them onto another page. Dropping a card on another deck's tile in the pad
- * moves it there, and so does dropping it on a deck in a deck list (`DeckList`).
+ * keys, which can take them onto another page. Dropping a card on a deck's tile in the pad
+ * moves it to the start of that deck, and so does dropping it on a deck in a deck list
+ * (`DeckList`). Dropped on its own deck, it moves to the start of it.
  * Right-clicking a card shows its menu.
  */
 export function DeckGrid({
@@ -117,12 +118,20 @@ export function DeckGrid({
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [popping, setPopping] = useState<string | null>(null);
   const [cardDrag, setCardDrag] = useState<CardDrag | null>(null);
-  // The card dropped on a deck's tile, hidden until it has gone from the deck.
+  // The card dropped on a deck's tile, hidden until it has gone from the deck, or, dropped on its
+  // own deck, until it has flown into the tile.
   const [dropped, setDropped] = useState<string | null>(null);
   // Changed to draw the list afresh (see `dropOnDeck`).
   const [listKey, setListKey] = useState(0);
   const [flight, setFlight] = useState<Flight | null>(null);
-  const landed = useCallback(() => setFlight(null), []);
+  // The card dropped on its own deck, which shows again in its new place once it has landed.
+  const returning = useRef<string | null>(null);
+  const landed = useCallback(() => {
+    setFlight(null);
+    if (returning.current === null) return;
+    returning.current = null;
+    setDropped(null);
+  }, []);
   const drag = useRef<{ card: CardDrag | null; point: Point; timer: number | null }>({
     card: null,
     point: { x: 0, y: 0 },
@@ -302,14 +311,13 @@ export function DeckGrid({
 
   /**
    * The deck a card dropped at `point`, in the pad or deck list it's at, would go to: the pad's
-   * tile nearest the point, or the deck list's row under it. Never this deck.
+   * tile nearest the point, or the deck list's row under it. This deck too, which moves the card
+   * to its start.
    */
   const dropAt = ({ zone, element }: ZoneElement, point: Point): PadDrop => {
     const targets = [...element.querySelectorAll<HTMLElement>("[data-deck]")].flatMap((tile) => {
       const name = tile.dataset.deck;
-      return name === undefined || name === deck.name
-        ? []
-        : [{ name, rect: tile.getBoundingClientRect() }];
+      return name === undefined ? [] : [{ name, rect: tile.getBoundingClientRect() }];
     });
     const target =
       zone === "pad"
@@ -374,7 +382,7 @@ export function DeckGrid({
     const moving = shown.find((candidate) => candidate.path === String(source.id));
     const target = card?.zone ? decks.find((candidate) => candidate.name === card.target) : null;
     if (moving && card && target) {
-      dropOnDeck(moving, target, card);
+      dropOnDeck(moving, target, card, start + source.initialIndex);
       return;
     }
     setCursor({ path: String(source.id), index: start + source.index });
@@ -382,12 +390,14 @@ export function DeckGrid({
   };
 
   /**
-   * Moves a card dropped on a deck there. While the card was dragged, dnd-kit moved the
-   * other cards' elements to make way; drawing the list afresh puts them back in the deck's order.
+   * Moves a card dropped on a deck to the start of it, or, dropped on this deck, to the start of
+   * this one. While the card was dragged, dnd-kit moved the other cards' elements to make way;
+   * drawing the list afresh puts them back in the deck's order.
    */
-  const dropOnDeck = (card: Card, target: Deck, { size }: CardDrag) => {
+  const dropOnDeck = (card: Card, target: Deck, { size }: CardDrag, from: number) => {
     setListKey((key) => key + 1);
-    const problem = moveProblem(card, target);
+    const own = target.name === deck.name;
+    const problem = own ? null : moveProblem(card, target);
     if (problem) {
       host.notify(problem);
       return;
@@ -396,8 +406,13 @@ export function DeckGrid({
       `[data-deck="${CSS.escape(target.name)}"]`,
     );
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (tile && !reducedMotion) {
-      setFlight(flightInto(tile.getBoundingClientRect(), drag.current.point, size));
+    const flies = tile !== null && tile !== undefined && !reducedMotion;
+    if (flies) setFlight(flightInto(tile.getBoundingClientRect(), drag.current.point, size));
+    returning.current = own && flies ? card.path : null;
+    if (own) {
+      if (flies) setDropped(card.path);
+      reorder(from, 0);
+      return;
     }
     setDropped(card.path);
     void moveCard(host, card, target, leave(card)).then((moved) => {
@@ -476,7 +491,7 @@ interface CardItemProps {
   current: boolean;
   /** Whether the card has just been created and plays the pop. */
   popping: boolean;
-  /** Whether the card has been dropped on another deck's tile, and is hidden. */
+  /** Whether the card has been dropped on a deck's tile, and is hidden. */
   dropped: boolean;
   /** The drag, when this card is being dragged. */
   drag: CardDrag | null;

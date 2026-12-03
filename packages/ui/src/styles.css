@@ -445,7 +445,8 @@
   scale: var(--tracecards-near-scale);
 }
 
-/* Dropped on another deck: gone straight away while the move is written. */
+/* Dropped on another deck: gone straight away while the move is written. Dropped on its own deck:
+   gone until what flies into the tile lands, then back at the start. */
 .tracecards-card.is-dropped {
   visibility: hidden;
 }

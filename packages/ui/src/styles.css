@@ -2355,6 +2355,381 @@
   }
 }
 
+/* "Added to Videos", under the add bar for a moment after a video is added in Bookmarks. */
+.tracecards-added-to-videos {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin: 0 0 var(--size-4-2) var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  animation: tracecards-fade-in 200ms ease-out;
+}
+
+.tracecards-added-to-videos .tracecards-icon svg {
+  width: var(--icon-xs);
+  height: var(--icon-xs);
+}
+
+@keyframes tracecards-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The Videos tab: thumbnails three across, each with its title under it. */
+.tracecards-videos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--size-4-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (width < 640px) {
+  .tracecards-videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tracecards-video {
+  position: relative;
+  border-radius: var(--radius-m);
+  transition: background-color 120ms ease;
+}
+
+.tracecards-video:hover {
+  background: var(--background-modifier-hover);
+}
+
+.tracecards-video.is-saving {
+  opacity: 0.5;
+}
+
+.tracecards-video.is-new {
+  animation: tracecards-bookmark-new 1200ms ease-out;
+}
+
+.tracecards-videos .tracecards-video-play,
+.tracecards-videos .tracecards-video-play:hover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  padding: 6px;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+  color: var(--text-normal);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tracecards-video-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-m);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.tracecards-video-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tracecards-video-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  line-height: 1.3;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tracecards-video-primary {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 1px 5px;
+  border-radius: var(--radius-s);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Over the thumbnail's top right, on hover and focus. Touch screens always show it. */
+.tracecards-video-more {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  opacity: 0;
+}
+
+.tracecards-video-more:hover {
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+
+.tracecards-video:is(:hover, :focus-within) .tracecards-video-more {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tracecards-video-more {
+    opacity: 1;
+  }
+}
+
+/* A video playing in the Videos tab: "Back to videos", then the room the player is laid over. */
+.tracecards-tab-panel button.tracecards-back-to-videos {
+  gap: var(--size-4-1);
+  padding: 0;
+  margin-bottom: var(--size-4-2);
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.tracecards-tab-panel button.tracecards-back-to-videos:is(:hover, :focus-visible) {
+  background: none;
+  color: var(--text-normal);
+}
+
+.tracecards-back-to-videos .tracecards-icon {
+  --icon-size: var(--icon-s);
+}
+
+.tracecards-video-slot {
+  aspect-ratio: 16 / 9;
+}
+
+/*
+ * The one player, laid over the slot it's in from script. It stays in the same place in the page
+ * whatever the tab, since an iframe moved in the page reloads.
+ */
+.tracecards-video-stage {
+  position: absolute;
+  top: var(--tracecards-stage-top);
+  left: var(--tracecards-stage-left);
+  z-index: 2;
+  width: var(--tracecards-stage-width);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: #000;
+}
+
+/* It takes the focus back from the player only so keys reach the app. */
+.tracecards-video-stage:focus {
+  outline: none;
+}
+
+.tracecards-video-stage[hidden] {
+  display: none;
+}
+
+/* Over the cover, it's part of the card: rounded like the card's top corners, square below. */
+.tracecards-video-stage.is-on-cover {
+  border-radius: calc(var(--tracecards-card-width) * var(--tracecards-card-text-scale) * 0.625)
+    calc(var(--tracecards-card-width) * var(--tracecards-card-text-scale) * 0.625) 0 0;
+}
+
+/* With nowhere to show, it plays on unseen. */
+.tracecards-video-stage.is-unplaced {
+  visibility: hidden;
+}
+
+.tracecards-video-frame,
+.tracecards-video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tracecards-video-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-2);
+  background: #000;
+  color: #fff;
+  font-size: var(--font-ui-small);
+}
+
+.tracecards-video-error p {
+  margin: 0;
+}
+
+.tracecards-video-error button {
+  gap: var(--size-4-1);
+}
+
+/* Over the cover, the card goes dark around the video, with the controls under it. */
+.tracecards-card-screen-face.is-playing .tracecards-card-face {
+  background: color-mix(in srgb, var(--background-secondary) 60%, #000);
+}
+
+.tracecards-card-screen-face.is-playing .tracecards-card-face > * {
+  visibility: hidden;
+}
+
+.tracecards-video-controls {
+  position: absolute;
+  top: calc(var(--size-4-9) + var(--tracecards-card-width) * 9 / 16 + 80px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: var(--tracecards-card-width);
+  padding: 0 14px;
+}
+
+.tracecards-video-seek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tracecards-video-seek input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tracecards-video-time {
+  min-width: 32px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.tracecards-video-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.tracecards-video-buttons button {
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.tracecards-video-skip {
+  width: 40px;
+  height: 40px;
+}
+
+.tracecards-video-toggle {
+  width: 60px;
+  height: 60px;
+}
+
+.tracecards-video-toggle .tracecards-icon {
+  --icon-size: 22px;
+}
+
+/* "Up next", in the card's place while a video plays in the Videos tab. */
+.tracecards-up-next {
+  display: flex;
+  flex-direction: column;
+  width: var(--tracecards-card-width);
+  height: calc(var(--tracecards-card-width) / var(--tracecards-card-ratio));
+  overflow: hidden;
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.tracecards-up-next-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-bottom: var(--border-width) solid var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tracecards-up-next-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+/* Obsidian fills buttons; these are plain rows, lit a little on hover and more for the video playing. */
+.tracecards-up-next .tracecards-up-next-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: var(--size-4-2) 10px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-normal);
+  text-align: left;
+}
+
+.tracecards-up-next .tracecards-up-next-item:hover {
+  background: color-mix(in srgb, var(--text-normal) 5%, transparent);
+}
+
+.tracecards-up-next .tracecards-up-next-item.is-active {
+  background: color-mix(in srgb, var(--text-normal) 9%, transparent);
+}
+
+.tracecards-up-next-index {
+  flex: none;
+  min-width: 18px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  text-align: center;
+}
+
+.tracecards-up-next-item .tracecards-video-thumb {
+  flex: none;
+  width: 120px;
+}
+
+.tracecards-up-next-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-ui-small);
+  line-height: 1.3;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 /* A destructive menu item, such as Delete, is red before it's pointed at too. */
 .menu-item.tracecards-menu-warning:not(:hover) .menu-item-title,
 .menu-item.tracecards-menu-warning:not(:hover) .menu-item-icon {

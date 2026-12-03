@@ -63,6 +63,14 @@ export const ICONS = {
 
   link: "link",
   video: "video",
+  /** The Videos tab's player: its controls, "Back to videos" and "Up next"'s stop button. */
+  play: "play",
+  pause: "pause",
+  skipBack: "rotate-ccw",
+  skipForward: "rotate-cw",
+  backToVideos: "arrow-left",
+  stopVideo: "x",
+  openVideo: "external-link",
   copyLink: "copy",
   /** An idea's picture prompt, to draw it with another tool. */
   copyPrompt: "copy",

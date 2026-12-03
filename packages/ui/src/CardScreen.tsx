@@ -4,18 +4,24 @@ import {
   type ReactNode,
   useCallback,
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
-import { Bookmarks } from "./Bookmarks";
+import { Bookmarks, linkBookmarks } from "./Bookmarks";
 import { EditableFace } from "./EditableFace";
 import { Icon } from "./Icon";
 import { ICONS } from "./icons";
 import type { Store, VaultSnapshot } from "./store";
 import { useShownTitle } from "./titleCase";
+import { useVideoPlayer } from "./useVideoPlayer";
+import { cardVideos, UpNext, VideoControls, VideoList } from "./Videos";
 
-type Tab = "note" | "bookmarks";
+type Tab = "note" | "videos" | "bookmarks";
+
+/** The tabs in order, for the arrow keys. */
+const TABS: readonly Tab[] = ["note", "videos", "bookmarks"];
 
 /** The tab Cmd or Ctrl with each key shows. */
 const TAB_KEYS: Readonly<Record<string, Tab>> = { "[": "note", "]": "bookmarks" };
@@ -39,10 +45,15 @@ interface CardScreenProps {
 }
 
 /**
- * One card, as the card modal shows it: tabs for the note and the bookmarks on the left, the
- * card face on the right, and Back at the bottom left after following a link. The face's cover,
- * title and description are edited in place. On phones, the card's title and a back arrow are at
- * the top instead, as a note app shows a note.
+ * One card, as the card modal shows it: tabs for the note, the videos and the bookmarks on the
+ * left, the card face on the right, and Back at the bottom left after following a link. The
+ * face's cover, title and description are edited in place. On phones, the card's title and a back
+ * arrow are at the top instead, as a note app shows a note.
+ *
+ * A video plays in one player for the whole screen, which moves without restarting: over the
+ * left pane in the Videos tab, with "Up next" in the card's place, and over the card's cover in
+ * the other tabs, with controls under it. Without the card face (phones and narrow windows), it
+ * shows in the Videos tab only.
  */
 export function CardScreen({
   store,
@@ -59,6 +70,19 @@ export function CardScreen({
   const title = useShownTitle(card?.title ?? "");
   const [tab, setTab] = useState<Tab>("note");
   const id = useId();
+  const screen = useRef<HTMLDivElement>(null);
+  const videoSlot = useRef<HTMLDivElement>(null);
+  const { playing, state, play, stop, toggle, seek, stage, mount } = useVideoPlayer(
+    card,
+    screen,
+    () =>
+      tab === "videos"
+        ? videoSlot.current
+        : (screen.current?.querySelector<HTMLElement>(
+            ".tracecards-card-screen-face .tracecards-card-face > :first-child",
+          ) ?? null),
+  );
+  const videos = card ? cardVideos(card) : [];
 
   const attachNote = useCallback(
     (element: HTMLDivElement | null) => {
@@ -70,7 +94,8 @@ export function CardScreen({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const next = tab === "note" ? "bookmarks" : "note";
+    const step = event.key === "ArrowRight" ? 1 : TABS.length - 1;
+    const next = TABS[(TABS.indexOf(tab) + step) % TABS.length] ?? "note";
     setTab(next);
     event.currentTarget.ownerDocument.getElementById(`${id}-${next}`)?.focus();
   };
@@ -105,6 +130,7 @@ export function CardScreen({
 
   return (
     <div
+      ref={screen}
       className={phone ? "tracecards-card-screen is-phone" : "tracecards-card-screen"}
       onKeyDownCapture={onKeyDownCapture}
     >
@@ -124,15 +150,11 @@ export function CardScreen({
       <div className="tracecards-card-screen-main">
         <div className="tracecards-tabs" role="tablist" onKeyDown={onKeyDown}>
           {tabButton("note", ICONS.note, "Note")}
+          {tabButton("videos", ICONS.video, <>Videos{tabCount(videos.length)}</>)}
           {tabButton(
             "bookmarks",
             ICONS.bookmarks,
-            <>
-              Bookmarks
-              {card && card.bookmarks.length > 0 && (
-                <span className="tracecards-tab-count">{card.bookmarks.length}</span>
-              )}
-            </>,
+            <>Bookmarks{tabCount(card ? linkBookmarks(card).length : 0)}</>,
           )}
         </div>
         <div
@@ -143,6 +165,26 @@ export function CardScreen({
           aria-labelledby={`${id}-note`}
           hidden={tab !== "note"}
         />
+        {tab === "videos" && (
+          <div
+            id={`${id}-videos-panel`}
+            className="tracecards-tab-panel"
+            role="tabpanel"
+            aria-labelledby={`${id}-videos`}
+          >
+            {playing ? (
+              <>
+                <button type="button" className="tracecards-back-to-videos" onClick={stop}>
+                  <Icon name={ICONS.backToVideos} />
+                  Back to videos
+                </button>
+                <div ref={videoSlot} className="tracecards-video-slot" />
+              </>
+            ) : (
+              card && <VideoList card={card} phone={phone} onPlay={play} />
+            )}
+          </div>
+        )}
         {tab === "bookmarks" && (
           <div
             id={`${id}-bookmarks-panel`}
@@ -167,10 +209,47 @@ export function CardScreen({
         )}
       </div>
       {card && !phone && (
-        <div className="tracecards-card-screen-face">
-          <EditableFace card={card} decks={vault?.decks ?? []} />
+        <div
+          className={
+            playing && tab !== "videos"
+              ? "tracecards-card-screen-face is-playing"
+              : "tracecards-card-screen-face"
+          }
+        >
+          {playing && tab === "videos" ? (
+            <UpNext videos={videos} playing={playing} onPlay={play} onStop={stop} />
+          ) : (
+            <EditableFace card={card} decks={vault?.decks ?? []} />
+          )}
+          {playing && tab !== "videos" && (
+            <VideoControls state={state} onToggle={toggle} onSeek={seek} />
+          )}
         </div>
       )}
+      <div
+        ref={stage}
+        tabIndex={-1}
+        className={
+          tab === "videos" ? "tracecards-video-stage" : "tracecards-video-stage is-on-cover"
+        }
+        hidden={!playing}
+      >
+        <div ref={mount} className="tracecards-video-frame" />
+        {playing && state.error !== null && (
+          <div className="tracecards-video-error">
+            <p>This video can&apos;t play here.</p>
+            <a href={playing} target="_blank" rel="noopener noreferrer">
+              <Icon name={ICONS.openVideo} />
+              Open in YouTube
+            </a>
+          </div>
+        )}
+      </div>
     </div>
   );
+}
+
+/** A tab's count after its name, hidden at 0. */
+function tabCount(count: number): ReactNode {
+  return count > 0 ? <span className="tracecards-tab-count">{count}</span> : null;
 }

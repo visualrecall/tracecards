@@ -21,6 +21,9 @@ import { Icon } from "./Icon";
 import { ICONS } from "./icons";
 import { useAddBookmark } from "./useAddBookmark";
 
+/** How long "Added to Videos" shows after a video is added here. */
+const ADDED_TO_VIDEOS_MS = 3000;
+
 /** A site's icon, from Google. The README discloses this, with the other network use. */
 function faviconUrl(host: string): string {
   return `https://www.google.com/s2/favicons?sz=32&domain=${encodeURIComponent(host)}`;
@@ -28,17 +31,39 @@ function faviconUrl(host: string): string {
 
 /**
  * The card's bookmarks, in the card's Bookmarks tab: a field to add one, then the primary
- * bookmark and the others in the file's order. Videos are listed with the links, with their
- * thumbnails, since there's no player here. The field takes the focus as the tab shows, except
- * with `phone`, where that would bring up the keyboard before a link is wanted.
+ * bookmark and the other links in the file's order. Videos are in the Videos tab, except the
+ * primary one, which shows here too. A video added here goes there, with a note saying so. The
+ * field takes the focus as the tab shows, except with `phone`, where that would bring up the
+ * keyboard before a link is wanted.
  */
 export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean }) {
   const { add, added, saving } = useAddBookmark(card);
+  const [toVideos, setToVideos] = useState(0);
 
-  const bookmarks = [...card.bookmarks].sort((a, b) => Number(b.primary) - Number(a.primary));
+  useEffect(() => {
+    if (toVideos === 0) return;
+    const timer = window.setTimeout(() => setToVideos(0), ADDED_TO_VIDEOS_MS);
+    return () => window.clearTimeout(timer);
+  }, [toVideos]);
+
+  const onAdd = (input: string): boolean => {
+    if (!add(input)) return false;
+    const url = bookmarkUrl(input);
+    // A new count each time, so the note stays its full time after another video.
+    if (url && videoId(url)) setToVideos((count) => count + 1);
+    return true;
+  };
+
+  const bookmarks = linkBookmarks(card);
   return (
     <>
-      <AddBookmark onAdd={add} focus={!phone} />
+      <AddBookmark onAdd={onAdd} focus={!phone} />
+      {toVideos > 0 && (
+        <p key={toVideos} className="tracecards-added-to-videos" role="status">
+          <Icon name={ICONS.video} />
+          Added to Videos
+        </p>
+      )}
       <ul className="tracecards-bookmarks">
         {bookmarks.map((bookmark, index) => (
           <BookmarkRow
@@ -48,17 +73,26 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
             state={added.includes(bookmark.url) ? "new" : undefined}
           />
         ))}
-        {saving.map((url) => (
-          <BookmarkRow
-            key={`saving-${url}`}
-            card={card}
-            bookmark={{ url, primary: false, videoId: videoId(url) }}
-            state="saving"
-          />
-        ))}
+        {saving
+          .filter((url) => !videoId(url))
+          .map((url) => (
+            <BookmarkRow
+              key={`saving-${url}`}
+              card={card}
+              bookmark={{ url, primary: false }}
+              state="saving"
+            />
+          ))}
       </ul>
     </>
   );
+}
+
+/** What the Bookmarks tab lists: the primary bookmark first, then the links in the file's order. */
+export function linkBookmarks(card: Card): Bookmark[] {
+  return card.bookmarks
+    .filter((bookmark) => bookmark.primary || !bookmark.videoId)
+    .sort((a, b) => Number(b.primary) - Number(a.primary));
 }
 
 /**

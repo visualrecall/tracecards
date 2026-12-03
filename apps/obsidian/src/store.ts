@@ -1,6 +1,6 @@
 import { buildVault, type Deck, isCardPath } from "@tracecards/core";
 import { type Store, ValueStore, type VaultSnapshot } from "@tracecards/ui";
-import { type App, debounce } from "obsidian";
+import { type App, debounce, type TFile } from "obsidian";
 import { listFolder } from "./source";
 
 /**
@@ -17,22 +17,32 @@ interface Wait {
 
 /** Holds the current vault model and rebuilds it when files in the Tracecards folder change. */
 export class VaultStore implements Store<VaultSnapshot> {
-  private readonly snapshot: ValueStore<VaultSnapshot>;
+  /** The model, built when it's first asked for, so a screen open before then costs nothing. */
+  private built: ValueStore<VaultSnapshot> | null = null;
   /** How many file events the store has heard, and how many of them the model includes. */
   private changes = 0;
   private included = 0;
   private waits: Wait[] = [];
-  readonly subscribe: Store<VaultSnapshot>["subscribe"];
-  readonly getSnapshot: Store<VaultSnapshot>["getSnapshot"];
+  /**
+   * Each note's frontmatter as the store last heard it, by vault path, so that an edit to a note's
+   * text alone, which the model doesn't hold, doesn't rebuild it. Forgotten when files come, go or
+   * move.
+   */
+  private readonly heard = new Map<string, string>();
 
   constructor(
     private readonly app: App,
     private currentFolder: string,
-  ) {
-    this.snapshot = new ValueStore(this.read());
-    this.subscribe = this.snapshot.subscribe;
-    this.getSnapshot = this.snapshot.getSnapshot;
+  ) {}
+
+  private get snapshot(): ValueStore<VaultSnapshot> {
+    return (this.built ??= new ValueStore(this.read()));
   }
+
+  readonly subscribe: Store<VaultSnapshot>["subscribe"] = (listener) =>
+    this.snapshot.subscribe(listener);
+
+  readonly getSnapshot: Store<VaultSnapshot>["getSnapshot"] = () => this.snapshot.getSnapshot();
 
   /** The Tracecards folder, relative to the vault root. */
   get folder(): string {
@@ -77,7 +87,8 @@ export class VaultStore implements Store<VaultSnapshot> {
     this.refreshSoon.cancel();
     this.included = this.changes;
     // A new object each time, so listeners always hear of it.
-    this.snapshot.set(this.read());
+    if (this.built) this.built.set(this.read());
+    else this.built = new ValueStore(this.read());
     // In the same task as the snapshot, so screens hear of both at once.
     const ready = this.waits.filter((wait) => wait.ready());
     this.waits = this.waits.filter((wait) => !ready.includes(wait));
@@ -87,8 +98,23 @@ export class VaultStore implements Store<VaultSnapshot> {
   /** Rebuilds the model once file events have settled, so a burst of changes costs one rebuild. */
   readonly refreshSoon = debounce(() => this.refresh(), 150, true);
 
-  /** Hears that a file in the Tracecards folder changed: the model is rebuilt soon. */
+  /** Hears that a file in the Tracecards folder came, went or moved: the model is rebuilt soon. */
   noteChange(): void {
+    this.heard.clear();
+    this.changes++;
+    this.refreshSoon();
+  }
+
+  /**
+   * Hears that Obsidian read a note in the Tracecards folder again: the model is rebuilt soon,
+   * unless only the text below its frontmatter changed. A write waiting to show hears of every
+   * event, as it counts them.
+   */
+  noteMetadataChange(file: TFile): void {
+    const frontmatter = JSON.stringify(this.app.metadataCache.getFileCache(file)?.frontmatter);
+    const before = this.heard.get(file.path);
+    this.heard.set(file.path, frontmatter);
+    if (frontmatter === before && this.waits.length === 0) return;
     this.changes++;
     this.refreshSoon();
   }

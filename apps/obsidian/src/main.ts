@@ -132,8 +132,11 @@ export default class TracecardsPlugin extends Plugin {
       this.registerEvent(this.app.vault.on("create", onFileEvent));
       this.registerEvent(this.app.vault.on("delete", onFileEvent));
       this.registerEvent(this.app.vault.on("rename", onFileEvent));
-      // Its second argument is the file's text, not an old path.
-      this.registerEvent(this.app.metadataCache.on("changed", (file) => onFileEvent(file)));
+      this.registerEvent(
+        this.app.metadataCache.on("changed", (file) => {
+          if (this.store.contains(file.path)) this.store.noteMetadataChange(file);
+        }),
+      );
       // After the layout loads, so the sidebar opens on the panel it was saved with.
       this.registerEvent(
         this.app.workspace.on("active-leaf-change", (leaf) => this.sidebar.follow(leaf)),

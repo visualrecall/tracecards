@@ -92,18 +92,25 @@ export function buildVault(entries: Iterable<VaultEntry>): Vault {
 
   const sorted = [...decks.values()];
   dropDuplicateIds(sorted.flatMap((deck) => deck.cards));
-  for (const deck of sorted) deck.cards.sort(compareCards);
+  for (const deck of sorted) sortCards(deck.cards);
   sorted.sort(compareDecks);
   return { decks: sorted };
 }
 
 /** When cards share an id, the card whose path comes first keeps it. */
 function dropDuplicateIds(cards: Card[]): void {
-  const seen = new Set<string>();
-  for (const card of [...cards].sort((a, b) => compareCodeUnits(a.path, b.path))) {
+  const holders = new Map<string, Card>();
+  for (const card of cards) {
     if (card.id === undefined) continue;
-    if (seen.has(card.id)) delete card.id;
-    else seen.add(card.id);
+    const holder = holders.get(card.id);
+    if (holder === undefined) {
+      holders.set(card.id, card);
+    } else if (compareCodeUnits(holder.path, card.path) < 0) {
+      delete card.id;
+    } else {
+      holders.set(card.id, card);
+      delete holder.id;
+    }
   }
 }
 
@@ -113,12 +120,15 @@ function compareDecks(a: Deck, b: Deck): number {
   return compareOptional(a.rank, b.rank) || collator.compare(a.name, b.name);
 }
 
-function compareCards(a: Card, b: Card): number {
-  return (
-    compareOptional(a.rank, b.rank) ||
-    compareOptional(createdTime(a), createdTime(b)) ||
-    collator.compare(a.title, b.title) ||
-    compareCodeUnits(a.path, b.path)
+/** Sorts a deck's cards, reading each one's creation time once rather than at each comparison. */
+function sortCards(cards: Card[]): void {
+  const created = new Map(cards.map((card) => [card, createdTime(card)]));
+  cards.sort(
+    (a, b) =>
+      compareOptional(a.rank, b.rank) ||
+      compareOptional(created.get(a), created.get(b)) ||
+      collator.compare(a.title, b.title) ||
+      compareCodeUnits(a.path, b.path),
   );
 }
 

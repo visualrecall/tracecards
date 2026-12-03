@@ -14,7 +14,8 @@ import {
 } from "react";
 import { rowMoveTarget } from "./cardRows";
 import { deckMenu, newDeck, placeDeck, saveDeckRanks, shownDeck } from "./deckActions";
-import { DeckToken, prefersLessMotion, type TokenFlight } from "./DeckToken";
+import { DeckToken, type TokenFlight } from "./DeckToken";
+import { prefersLessMotion } from "./motion";
 import {
   type DragEndHandler,
   type DragMoveHandler,

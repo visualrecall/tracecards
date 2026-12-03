@@ -109,8 +109,9 @@ function Generator({
   const [own, setOwn] = useState("");
   const [promptOpen, setPromptOpen] = useState(false);
   const [pictures, setPictures] = useState<Picture[]>([]);
-  const [drawing, setDrawing] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
+  // One loading tile for each picture on its way.
+  const drawing = drawingIdeas.size;
   const nextPicture = useRef(1);
   const list = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -198,7 +199,6 @@ function Generator({
     }
     if (drawingIdeas.has(idea.number)) return;
     setDrawingIdeas((current) => new Set(current).add(idea.number));
-    setDrawing((current) => current + 1);
     setProblem(null);
     // The new picture's tile, first in the grid, may be below what's in view: it's scrolled to,
     // once shown, so the picture is seen coming.
@@ -214,7 +214,6 @@ function Generator({
       console.error("Tracecards couldn't read Gemini's picture", error);
       result = { ok: false, problem: "Something went wrong with the picture. Try again." };
     }
-    setDrawing((current) => current - 1);
     setDrawingIdeas((current) => {
       const next = new Set(current);
       next.delete(idea.number);

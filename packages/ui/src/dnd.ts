@@ -8,6 +8,7 @@ import {
 import { SortableDroppable } from "@dnd-kit/dom/sortable";
 import type { DragDropProvider } from "@dnd-kit/react";
 import type { ComponentProps } from "react";
+import { prefersLessMotion } from "./motion";
 
 // Drag and drop settings shared by the deck pad and the card grid.
 
@@ -45,7 +46,7 @@ const slideIntoPlace: DropAnimationFunction = ({ element, feedbackElement }) => 
  * skips, use it for the item that was dragged.
  */
 export function slideFrom(element: Element, from: { x: number; y: number }): void {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (prefersLessMotion()) return;
   window.requestAnimationFrame(() => {
     if (!element.isConnected) return;
     const to = element.getBoundingClientRect();

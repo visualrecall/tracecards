@@ -15,7 +15,7 @@ import { Cover } from "./Cover";
 import { deckMenu } from "./deckActions";
 import type { Reveal } from "./DeckGrid";
 import { DeckSheet } from "./DeckSheet";
-import { prefersLessMotion } from "./DeckToken";
+import { prefersLessMotion } from "./motion";
 import { type Host, useHost } from "./host";
 import { Icon } from "./Icon";
 import { ICONS } from "./icons";

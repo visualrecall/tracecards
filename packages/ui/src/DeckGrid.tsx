@@ -26,6 +26,7 @@ import {
 } from "./dnd";
 import { reorderMove } from "./gridNavigation";
 import { type Host, useHost } from "./host";
+import { prefersLessMotion } from "./motion";
 import { CARDS_PER_PAGE, cardMove, cardMoveTarget, pageOf } from "./paging";
 import {
   type DropZone,
@@ -409,8 +410,7 @@ export function DeckGrid({
     const tile = dropZoneAt(drag.current.point)?.element.querySelector(
       `[data-deck="${CSS.escape(target.name)}"]`,
     );
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const flies = tile !== null && tile !== undefined && !reducedMotion;
+    const flies = tile !== null && tile !== undefined && !prefersLessMotion();
     if (flies) setFlight(flightInto(tile.getBoundingClientRect(), drag.current.point, size));
     returning.current = own && flies ? card.path : null;
     if (own) {

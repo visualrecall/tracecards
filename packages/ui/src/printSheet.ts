@@ -127,8 +127,11 @@ export function buildSheets(job: SheetJob): Uint8Array {
   return pdf.build();
 }
 
-/** How close to the paper's edge the marks go, since printers can't print right up to it. */
-const EDGE = 8;
+/**
+ * How close to the paper's edge the marks go, in points, since printers can't print right up to
+ * it. The preview stops its cut lines here too.
+ */
+export const EDGE = 8;
 
 /**
  * The cut lines: a hairline round every card, and dashed lines carrying each cut on to near the

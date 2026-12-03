@@ -45,7 +45,6 @@ export function EditableFace({ card, decks }: { card: Card; decks: readonly Deck
       text={
         <>
           <EditableText
-            card={card}
             value={card.title}
             shown={shownTitle(card.title, host.titleCase())}
             className="tracecards-card-title"
@@ -55,7 +54,6 @@ export function EditableFace({ card, decks }: { card: Card; decks: readonly Deck
             write={(title) => host.editCard(card, { title })}
           />
           <EditableText
-            card={card}
             value={card.description ?? ""}
             className="tracecards-card-description"
             label="Description"
@@ -211,8 +209,6 @@ function CoverEditor({ card, saving, onSave, onCancel }: CoverEditorProps) {
 }
 
 interface EditableTextProps {
-  /** The opened card the text is on; the card form has none while it writes a new card. */
-  card?: Card;
   /** The card's text: its title or description. */
   value: string;
   /**
@@ -239,14 +235,7 @@ interface EditableTextProps {
  * where the click was. Hovering highlights it. Enter (Cmd or Ctrl+Enter where Enter adds a line)
  * or clicking away saves; Esc leaves it as it was.
  */
-export function EditableText({
-  card,
-  value,
-  shown,
-  placeholder,
-  write,
-  ...field
-}: EditableTextProps) {
+export function EditableText({ value, shown, placeholder, write, ...field }: EditableTextProps) {
   const edit = useEditInPlace();
   const [caret, setCaret] = useState(0);
 
@@ -312,10 +301,7 @@ interface CaretRangeDocument {
   caretRangeFromPoint(x: number, y: number): Range | null;
 }
 
-interface TextFieldProps extends Omit<
-  EditableTextProps,
-  "card" | "value" | "placeholder" | "write"
-> {
+interface TextFieldProps extends Omit<EditableTextProps, "value" | "placeholder" | "write"> {
   initial: string;
   caret: number;
   /** Whether the text is being saved, or has been, which ends editing. */

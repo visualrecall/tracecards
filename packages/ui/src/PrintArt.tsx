@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { GAMECRAFTER_LOGO } from "./gamecrafterLogo";
 import type { FaceTheme } from "./host";
 import { FACE_COLOURS } from "./printRender";
-import { CARD, CARDS_PER_PAGE, layoutSheets, type Paper, PAPERS } from "./printSheet";
+import { CARD, CARDS_PER_PAGE, EDGE, layoutSheets, type Paper, PAPERS } from "./printSheet";
 
 // The print dialog's pictures of the two ways to print, drawn in the theme's colours, or for Game
 // Crafter in its lime green, with its logo.
@@ -77,9 +77,6 @@ export function FacesPreview({
     </div>
   );
 }
-
-/** How far the cut lines stop from the paper's edge, in points, as on the printed sheet. */
-const EDGE = 8;
 
 /**
  * The first sheet of the PDF, drawn to scale on the paper: the deck's first nine cards, or fewer,

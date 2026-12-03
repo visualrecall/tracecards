@@ -47,8 +47,3 @@ export function DeckToken({ flight, variant, onDone }: DeckTokenProps) {
     flight.container,
   );
 }
-
-/** Whether the user has asked for less motion, in which case decks don't fly. */
-export function prefersLessMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}

@@ -195,9 +195,13 @@ export function DeckGrid({
   const onMenu = useCallback(
     (card: Card, event: MouseEvent) => {
       event.preventDefault();
-      host.showMenu(cardMenu(host, decks, card, leave(card)), event.nativeEvent);
+      const toEnd = () => {
+        const index = shown.findIndex((candidate) => candidate.path === card.path);
+        if (index !== -1) reorder(index, shown.length - 1);
+      };
+      host.showMenu(cardMenu(host, decks, card, leave(card), toEnd), event.nativeEvent);
     },
-    [host, decks],
+    [host, decks, shown, reorder],
   );
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {

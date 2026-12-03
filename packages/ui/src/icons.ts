@@ -30,8 +30,10 @@ export const ICONS = {
 
   edit: "pencil",
   delete: "trash-2",
-  /** "Move to" another deck. */
+  /** "Change deck" on a card. */
   move: "folder-input",
+  /** "Move to end" on a card: to the end of its deck. */
+  moveToEnd: "list-end",
   /** "Detach from pad" and "Attach to pad" on a deck. */
   detach: "unlink",
   attach: "link-2",

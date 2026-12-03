@@ -2,6 +2,7 @@ import {
   type Card,
   cardDeckName,
   type Deck,
+  planReorder,
   rankAtEnd,
   rankAtStart,
   validateTitle,
@@ -57,21 +58,31 @@ export async function newCard(
 }
 
 /**
- * The card's context menu: moving it, editing it and deleting it. The decks to
- * move it to are in a submenu, with its own checked, so Edit and Delete stay at hand however many
- * decks there are. `onLeave` is called when the card is about to
- * leave its deck.
+ * The card's context menu: moving it to the end of its deck or to another deck, editing it and
+ * deleting it. The decks to move it to are in a submenu, with its own checked, so Edit and Delete
+ * stay at hand however many decks there are. `onLeave` is called when the card is about to leave
+ * its deck. `onMoveToEnd` moves it to the end in place of `moveToEnd`, for a screen that shows the
+ * new order before it's saved.
  */
 export function cardMenu(
   host: Host,
   decks: readonly Deck[],
   card: Card,
   onLeave: () => void,
+  onMoveToEnd?: () => void,
 ): MenuEntry[] {
   const current = cardDeckName(card.path);
   return [
     {
-      title: "Move to",
+      title: "Move to end",
+      icon: ICONS.moveToEnd,
+      onClick: () => {
+        if (onMoveToEnd) onMoveToEnd();
+        else void moveToEnd(host, decks, card);
+      },
+    },
+    {
+      title: "Change deck",
       icon: ICONS.move,
       entries: decks.map((deck) => ({
         title: deck.name,
@@ -109,6 +120,23 @@ export async function moveCard(
   }
   onLeave?.();
   return host.moveCard(card, deck, rankAtStart(deck.cards));
+}
+
+/**
+ * Moves the card to the end of its own deck, giving ranks to unranked cards before it as a reorder
+ * does. Resolves to whether it was saved, and to true when the card is already last.
+ */
+export function moveToEnd(host: Host, decks: readonly Deck[], card: Card): Promise<boolean> {
+  const cards = decks.find((deck) => deck.name === cardDeckName(card.path))?.cards ?? [];
+  const index = cards.findIndex((candidate) => candidate.path === card.path);
+  const writes = index === -1 ? [] : planReorder(cards, index, cards.length - 1);
+  if (writes.length === 0) return Promise.resolve(true);
+  return host.updateCards(
+    writes.flatMap(({ index, rank }) => {
+      const item = cards[index];
+      return item ? [{ card: item, rank }] : [];
+    }),
+  );
 }
 
 /** Why the card can't move to `deck`, or null when it can. */

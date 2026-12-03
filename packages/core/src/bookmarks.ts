@@ -24,6 +24,14 @@ export function bookmarkUrl(input: string): string | null {
 }
 
 /**
+ * Whether a bookmark's URL can be opened: an http or https one. A vault can come from someone
+ * else, and other schemes, such as `file:` or an app's own, can start programs.
+ */
+export function isWebUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url.trim());
+}
+
+/**
  * Whether two URLs are the same bookmark: the same YouTube video, or the same URL apart from its
  * scheme, a leading `www.`, letter case in the host and a final `/`.
  */

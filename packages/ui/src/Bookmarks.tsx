@@ -4,6 +4,7 @@ import {
   bookmarkName,
   bookmarkUrl,
   type Card,
+  isWebUrl,
   videoId,
   videoThumbnail,
 } from "@tracecards/core";
@@ -176,7 +177,8 @@ function BookmarkRow({ card, bookmark, state }: BookmarkRowProps) {
     >
       <a
         className="tracecards-bookmark-link"
-        href={bookmark.url}
+        // Shown without a link when it isn't a web address, so a click can't start a program.
+        href={isWebUrl(bookmark.url) ? bookmark.url : undefined}
         target="_blank"
         rel="noopener noreferrer"
         title={bookmark.url}

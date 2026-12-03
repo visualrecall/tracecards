@@ -1,6 +1,6 @@
 export type { Bookmark, Card, CardKind, CoverCrop, Deck, Vault } from "./model";
 export { PAD_SLOTS } from "./model";
-export { bookmarkHost, bookmarkName, bookmarkUrl, sameBookmark } from "./bookmarks";
+export { bookmarkHost, bookmarkName, bookmarkUrl, isWebUrl, sameBookmark } from "./bookmarks";
 export {
   conflictParts,
   parseWaitingVersion,

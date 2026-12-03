@@ -65,7 +65,7 @@ Each bookmark:
 | `title` | string | Display name. Missing means a name is made from the URL: the last part of its path, with `-` and `_` as spaces, or its host without `www.` when the path has none. A video without a title is shown as "YouTube video". |
 | `primary` | boolean | The bookmark featured on the card face. At most one per card; if several are marked, the first counts. |
 
-Bookmarks without a `url` are ignored.
+Bookmarks without a `url` are ignored. Apps open a bookmark only when its URL is `http` or `https`: a vault can come from someone else, and other schemes, such as `file:`, can start programs. Others are still shown and kept.
 
 A bookmark is a video when its URL is a YouTube URL: `youtu.be/ID`, `youtube.com/watch?v=ID` (also with `www.`, `m.` or `music.`), `youtube.com/shorts/ID`, `youtube.com/embed/ID`, `youtube.com/live/ID` or `youtube-nocookie.com/embed/ID`, over `http` or `https`, where `ID` is 11 letters, digits, `-` or `_`. Thumbnails are cached by the app, not stored in the vault.
 

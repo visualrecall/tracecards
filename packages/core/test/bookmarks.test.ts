@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type Bookmark, bookmarkHost, bookmarkName, bookmarkUrl, sameBookmark } from "../src";
+import {
+  type Bookmark,
+  bookmarkHost,
+  bookmarkName,
+  bookmarkUrl,
+  isWebUrl,
+  sameBookmark,
+} from "../src";
 
 describe("bookmarkUrl", () => {
   it.each<[string, string, string | null]>([
@@ -20,6 +27,19 @@ describe("bookmarkUrl", () => {
     ["rejects empty text", "  ", null],
   ])("%s", (_, input, url) => {
     expect(bookmarkUrl(input)).toBe(url);
+  });
+});
+
+describe("isWebUrl", () => {
+  it.each<[string, boolean]>([
+    ["https://example.com/a", true],
+    [" HTTP://example.com ", true],
+    ["file:///Applications/Calculator.app", false],
+    ["obsidian://adv-uri?commandid=x", false],
+    ["javascript:alert(1)", false],
+    ["example.com", false],
+  ])("%s → %s", (url, expected) => {
+    expect(isWebUrl(url)).toBe(expected);
   });
 });
 

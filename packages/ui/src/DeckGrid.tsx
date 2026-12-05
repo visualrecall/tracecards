@@ -561,6 +561,8 @@ const CardItem = memo(function CardItem({
             } as CSSProperties)
           : undefined
       }
+      // Which card it is, for the app's own styles, as on the phone screen.
+      data-path={card.path}
       role="option"
       aria-selected={current}
       tabIndex={current ? 0 : -1}

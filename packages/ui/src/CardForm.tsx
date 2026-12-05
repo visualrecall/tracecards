@@ -53,10 +53,14 @@ const TAB_KEYS: Readonly<Record<string, FormTab>> = { t: "text", i: "pixabay", g
 export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
   const host = useHost();
   const { card, decks } = request;
-  const [title, setTitle] = useState(card?.title ?? "");
-  const [description, setDescription] = useState(card?.description ?? "");
+  // A new card starts with the draft's text, as if it had been typed.
+  const draft = card ? undefined : request.draft;
+  const startTitle = card?.title ?? draft?.title ?? "";
+  const startDescription = card?.description ?? draft?.description ?? "";
+  const [title, setTitle] = useState(startTitle);
+  const [description, setDescription] = useState(startDescription);
   const [deckName, setDeckName] = useState(request.deck.name);
-  const cover = useCoverDraft(card);
+  const cover = useCoverDraft(card, draft?.cover);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<FormTab>("text");
@@ -74,8 +78,7 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
   const id = useId();
 
   const deck = decks.find((candidate) => candidate.name === deckName) ?? request.deck;
-  const dirty =
-    title !== (card?.title ?? "") || description !== (card?.description ?? "") || cover.changed;
+  const dirty = title !== startTitle || description !== startDescription || cover.changed;
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   // The cursor after the title, which is what editing usually changes.

@@ -1,4 +1,5 @@
 import {
+  type BookmarkFields,
   type Card,
   cardDeckName,
   findCardDeck,
@@ -8,7 +9,7 @@ import {
   rankAtStart,
   validateTitle,
 } from "@tracecards/core";
-import type { CardEdit, Confirmation, Host, MenuEntry } from "./host";
+import type { CardEdit, CardFormDraft, Confirmation, Host, MenuEntry } from "./host";
 import { ICONS } from "./icons";
 import { titleProblemMessage } from "./titles";
 import type { RankUpdate } from "./usePendingOrder";
@@ -26,13 +27,15 @@ export const DISCARD_CHANGES: Confirmation = {
 
 /**
  * Shows the card form for a new card in `deck`, or in the first deck. The card goes at the end of
- * the deck it's saved to. Resolves to its path once the form has closed, or null when no card was
- * created.
+ * the deck it's saved to. A `draft` fills the form in to start with, and its bookmarks, which the
+ * form doesn't show, are saved with the card. Resolves to its path once the form has closed, or
+ * null when no card was created.
  */
 export async function newCard(
   host: Host,
   decks: readonly Deck[],
   deck?: Deck,
+  draft?: CardFormDraft & { bookmarks?: BookmarkFields[] },
 ): Promise<string | null> {
   const initial = deck ?? decks[0];
   if (!initial) {
@@ -43,6 +46,7 @@ export async function newCard(
   await host.showCardForm({
     decks,
     deck: initial,
+    draft,
     save: async ({ title, description, deck: target, cover }) => {
       created = await host.createCard({
         deck: target,
@@ -51,6 +55,7 @@ export async function newCard(
         rank: rankAtEnd(target.cards),
         // A new card has no cover to re-crop or remove.
         cover: cover && "image" in cover ? cover : undefined,
+        bookmarks: draft?.bookmarks,
       });
       return created !== null;
     },

@@ -1,15 +1,16 @@
 import type { Card, CoverCrop } from "@tracecards/core";
 import { type ClipboardEvent, useEffect, useRef, useState } from "react";
 import { type CoverImage, prepareCover } from "./coverImage";
-import { type CoverEdit, downloadImage, useHost } from "./host";
+import { type CardFormDraft, type CoverEdit, downloadImage, useHost } from "./host";
 import type { PixabayImage } from "./pixabay";
 
 /**
- * The cover shown: the card's own, an image picked, a Pixabay image to download when the card is
- * saved, or none (once removed or not).
+ * The cover shown: the card's own, the one a new card was started with, an image picked, a Pixabay
+ * image to download when the card is saved, or none (once removed or not).
  */
 type DraftCover =
   | { kind: "card"; url: string }
+  | { kind: "draft"; image: CoverImage; url: string }
   | { kind: "picked"; image: CoverImage; url: string; generated?: number }
   | { kind: "download"; id: number; image: PixabayImage; url: string }
   | { kind: "none" }
@@ -58,18 +59,19 @@ export interface CoverDraft {
 }
 
 /**
- * A card's cover as the card form or the opened card's face changes it: the card's own (none for
- * a new card), or an image picked instead, prepared as "Setting a cover" in the spec says, and
- * where it's been moved and zoomed to.
+ * A card's cover as the card form or the opened card's face changes it: the card's own (for a new
+ * card, the draft's or none), or an image picked instead, prepared as "Setting a cover" in the
+ * spec says, and where it's been moved and zoomed to.
  */
-export function useCoverDraft(card: Card | undefined): CoverDraft {
+export function useCoverDraft(card: Card | undefined, draft?: CardFormDraft["cover"]): CoverDraft {
   const host = useHost();
   const [cover, setCover] = useState<DraftCover>(() => {
+    if (!card && draft) return { kind: "draft", image: draft.image, url: draft.url };
     const url = card ? host.coverUrl(card) : null;
     return url ? { kind: "card", url } : { kind: "none" };
   });
-  // Set only once the user moves or zooms the image.
-  const [crop, setCrop] = useState<CoverCrop | undefined>(undefined);
+  // Set once the user moves or zooms the image; a draft's cover starts with its own.
+  const [crop, setCrop] = useState<CoverCrop | undefined>(card ? undefined : draft?.crop);
   const [preparing, setPreparing] = useState(false);
 
   // The picked image's object URL, released when it's replaced or the draft is dropped.
@@ -133,6 +135,7 @@ export function useCoverDraft(card: Card | undefined): CoverDraft {
   const edit = async (): Promise<CoverEdit | undefined | false> => {
     switch (cover.kind) {
       case "picked":
+      case "draft":
         return { image: cover.image, crop };
       case "download": {
         const file = await downloadImage(host, cover.image.large);
@@ -163,6 +166,7 @@ export function useCoverDraft(card: Card | undefined): CoverDraft {
       cover.kind === "picked" ||
       cover.kind === "download" ||
       (cover.kind === "card" && crop !== undefined) ||
+      (cover.kind === "draft" && crop !== draft?.crop) ||
       (cover.kind === "removed" && card?.cover !== undefined),
     edit,
     pick: (file, generated) => void pick(file, generated),

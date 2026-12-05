@@ -185,11 +185,24 @@ export interface CardUpdate {
 export interface CardFormRequest {
   /** The card to edit, or undefined for a new card. */
   card?: Card;
+  /** What a new card starts with, such as what it's being made from. Ignored when editing. */
+  draft?: CardFormDraft;
   decks: readonly Deck[];
   /** The deck a new card is saved to until the user picks another, or the edited card's deck. */
   deck: Deck;
   /** Saves what the form holds. Resolves to whether it worked; the form stays open if not. */
   save: (draft: CardDraft) => Promise<boolean>;
+}
+
+/**
+ * A new card filled in before the form opens. The form starts with these as if typed and picked,
+ * and closing it without changing them asks nothing.
+ */
+export interface CardFormDraft {
+  title?: string;
+  description?: string;
+  /** A cover to start with, and a URL the form can show it from while it's open. */
+  cover?: NewCover & { url: string };
 }
 
 /** What the card form holds. */

@@ -414,9 +414,12 @@
 }
 
 /* The selected card in card mode is framed: a thin line a
-   small gap out from the card, with a faint glow, in the theme's accent colour. Cards only get the focus from the keyboard, or when one is created. The deck
-   tile a dragged card would go to is framed the same way, right at its edge (below). */
-.tracecards-card:focus .tracecards-card-face,
+   small gap out from the card, with a faint glow, in the theme's accent colour. Cards only get the
+   focus from the keyboard, or when one is created; the frame shows only when the browser counts
+   the focus as the keyboard's, so a card created with the mouse pops in unframed, still focused for
+   the keys. The deck tile a dragged card would go to is framed the same way, right at its edge
+   (below). */
+.tracecards-card:focus-visible .tracecards-card-face,
 .tracecards-deck-pad.is-card-drop .tracecards-deck-tile.is-drop-target,
 .tracecards-deck-pad.is-deck-drop .tracecards-deck-tile.is-deck-target {
   outline: 1.5px solid var(--interactive-accent);

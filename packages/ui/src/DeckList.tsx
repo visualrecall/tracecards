@@ -91,10 +91,19 @@ function DeckList({ decks, selected, onSelect, cardDrop, onDeckDropChange }: Dec
   const host = useHost();
   const root = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLDivElement>(null);
+  // Changed to draw the rows afresh after a drop on the pad (see `dropOnPad`), or when a new order
+  // fails to save.
+  const [rowsKey, setRowsKey] = useState(0);
   const [shown, reorder] = usePendingOrder(
     decks,
     (deck) => deck.name,
-    (updates) => saveDeckRanks(host, updates),
+    // When the save fails, the order shown is the saved one again. The list is drawn afresh too:
+    // while the drag went on, dnd-kit moved the elements, and they would stay where it left them.
+    async (updates) => {
+      const saved = await saveDeckRanks(host, updates);
+      if (!saved) setRowsKey((key) => key + 1);
+      return saved;
+    },
   );
   // Set when the keyboard selects or moves a deck, whose row then takes the focus.
   const refocus = useRef(false);
@@ -103,8 +112,6 @@ function DeckList({ decks, selected, onSelect, cardDrop, onDeckDropChange }: Dec
   const published = useRef<DeckDrop | null>(null);
   // The deck dragged near a pad, whose row is a pill, and how far its label moves.
   const [token, setToken] = useState<{ name: string; shift: Point } | null>(null);
-  // Changed to draw the rows afresh after a drop on the pad (see `dropOnPad`).
-  const [rowsKey, setRowsKey] = useState(0);
   const [landing, setLanding] = useState<TokenFlight | null>(null);
   const [leaving, setLeaving] = useState<TokenFlight | null>(null);
   // The deck that has just come off the pad, whose row flashes.

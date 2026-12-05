@@ -122,7 +122,7 @@ export function DeckGrid({
   // The card dropped on a deck's tile, hidden until it has gone from the deck, or, dropped on its
   // own deck, until it has flown into the tile.
   const [dropped, setDropped] = useState<string | null>(null);
-  // Changed to draw the list afresh (see `dropOnDeck`).
+  // Changed to draw the list afresh (see `dropOnDeck`), or when a new order fails to save.
   const [listKey, setListKey] = useState(0);
   const [flight, setFlight] = useState<Flight | null>(null);
   // The card dropped on its own deck, which shows again in its new place once it has landed.
@@ -141,7 +141,13 @@ export function DeckGrid({
   const [shown, reorder] = usePendingOrder(
     deck.cards,
     (card) => card.path,
-    (updates) => saveCardRanks(host, updates),
+    // When the save fails, the order shown is the saved one again. The list is drawn afresh too:
+    // while the drag went on, dnd-kit moved the elements, and they would stay where it left them.
+    async (updates) => {
+      const saved = await saveCardRanks(host, updates);
+      if (!saved) setListKey((key) => key + 1);
+      return saved;
+    },
   );
   const paged = layout === "pad";
   const start = paged ? page * CARDS_PER_PAGE : 0;

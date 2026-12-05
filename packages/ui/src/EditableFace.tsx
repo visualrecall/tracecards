@@ -228,6 +228,8 @@ interface EditableTextProps {
   problem?: (text: string) => string | null;
   /** Writes the trimmed text, resolving to whether it worked. */
   write: (text: string) => Promise<boolean>;
+  /** Called with the text as it's typed, before it's saved. */
+  onInput?: (text: string) => void;
 }
 
 /**
@@ -321,6 +323,7 @@ function TextField({
   saving,
   onSave,
   onCancel,
+  onInput,
 }: TextFieldProps) {
   const [text, setText] = useState(initial);
   const [shownProblem, setShownProblem] = useState<string | null>(null);
@@ -350,6 +353,8 @@ function TextField({
     if (event.key === "Escape") {
       event.preventDefault();
       cancelled.current = true;
+      // What was typed goes, for whoever followed it too.
+      onInput?.(initial);
       onCancel();
     } else if (event.key === "Enter" && (!multiline || event.metaKey || event.ctrlKey)) {
       event.preventDefault();
@@ -376,8 +381,10 @@ function TextField({
           onChange={(event) => {
             // A title is one line, so pasted line breaks become spaces.
             const value = event.target.value;
-            setText(multiline ? value : oneLineTitle(value));
+            const typed = multiline ? value : oneLineTitle(value);
+            setText(typed);
             setShownProblem(null);
+            onInput?.(typed);
           }}
           onKeyDown={onKeyDown}
           onBlur={save}

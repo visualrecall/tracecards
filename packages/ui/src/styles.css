@@ -852,6 +852,11 @@
   }
 }
 
+/* With the text on the card, the card is the only place to write it, so it always says where. */
+.tracecards-card-form.is-text-on-card .tracecards-face-placeholder {
+  opacity: 1;
+}
+
 .tracecards-face-field {
   background: var(--background-modifier-form-field);
   box-shadow: 0 0 0 1px var(--background-modifier-border-focus);
@@ -2051,6 +2056,16 @@
   .tracecards-card-form-side > :not(.tracecards-card-face) {
     align-self: center;
     width: var(--tracecards-card-width);
+  }
+  /* With the text on the card, the card comes first, and the pictures' tabs open under it. */
+  .tracecards-card-form.is-text-on-card .tracecards-card-form-side {
+    order: -1;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .tracecards-card-form.is-text-on-card .tracecards-card-form-pane {
+    padding-top: var(--size-4-4);
   }
 }
 

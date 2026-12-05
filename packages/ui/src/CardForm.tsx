@@ -32,6 +32,12 @@ interface CardFormProps {
   onDirtyChange: (dirty: boolean) => void;
   /** Called once the form has been saved, to close it. */
   onSaved: () => void;
+  /**
+   * Whether the title and description are edited on the card itself, with no Text tab: for a
+   * phone, where the Text tab's fields and the card would stack one over the other. The card
+   * comes first then, and Image and Generate open under it, and close when chosen again.
+   */
+  textOnCard?: boolean;
 }
 
 /** The card form's tabs: the text, or one of the ways to a picture. */
@@ -50,7 +56,7 @@ const TAB_KEYS: Readonly<Record<string, FormTab>> = { t: "text", i: "pixabay", g
  * save a new card to, and Save. Save or Cmd or Ctrl+Enter anywhere saves. Only the title is
  * required.
  */
-export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
+export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }: CardFormProps) {
   const host = useHost();
   const { card, decks } = request;
   // A new card starts with the draft's text, as if it had been typed.
@@ -104,6 +110,8 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
 
   // Choosing a tab puts the keys in it: the title, Pixabay's search, or Generate's first Draw.
   const choose = (chosen: FormTab) => {
+    // With the text on the card, a picture's tab chosen again closes, leaving the card.
+    if (textOnCard && chosen === tab) chosen = "text";
     if (chosen === "text") {
       if (tab === "text") toTitle();
       else focusTitle.current = true;
@@ -115,10 +123,14 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
   };
 
   const tabs: readonly { value: FormTab; icon: string; label: string; key?: string }[] = [
-    { value: "text", icon: ICONS.formText, label: "Text", key: "T" },
+    ...(textOnCard
+      ? []
+      : [{ value: "text" as const, icon: ICONS.formText, label: "Text", key: "T" }]),
     { value: "pixabay", icon: ICONS.search, label: "Image", key: "I" },
     { value: "generate", icon: ICONS.generate, label: "Generate", key: "G" },
   ];
+  // The text on the card, and no picture's tab open: the first tab takes the keyboard's Tab.
+  const noTab = !tabs.some((candidate) => candidate.value === tab);
 
   // Left and right arrows move along the tabs, as in any tab list.
   const onTabsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -203,7 +215,12 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
 
   return (
     // An image pasted anywhere in the form becomes the cover.
-    <div ref={form} className="tracecards-card-form" onKeyDown={onKeyDown} onPaste={cover.onPaste}>
+    <div
+      ref={form}
+      className={textOnCard ? "tracecards-card-form is-text-on-card" : "tracecards-card-form"}
+      onKeyDown={onKeyDown}
+      onPaste={cover.onPaste}
+    >
       <div className="tracecards-card-form-head">
         <h2>{card ? "Edit card" : "New card"}</h2>
       </div>
@@ -220,7 +237,7 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
                   className="tracecards-tab"
                   aria-selected={tab === value}
                   aria-controls={`${id}-panel`}
-                  tabIndex={tab === value ? 0 : -1}
+                  tabIndex={tab === value || (noTab && value === tabs[0]?.value) ? 0 : -1}
                   onClick={() => choose(value)}
                 >
                   <Icon name={icon} />
@@ -230,7 +247,7 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
               ))}
             </div>
             <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
-              {tab === "text" && (
+              {tab === "text" && !textOnCard && (
                 <div className="tracecards-card-form-steps">
                   <CardWords
                     title={title}
@@ -280,7 +297,7 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
             // On a picture's tab, the text is edited here, on the card. On the Text tab the card
             // shows the text as it's written; it has to be undefined then, not false, for that.
             text={
-              tab === "text" ? undefined : (
+              tab === "text" && !textOnCard ? undefined : (
                 <>
                   <EditableText
                     value={title}
@@ -290,6 +307,11 @@ export function CardForm({ request, onDirtyChange, onSaved }: CardFormProps) {
                     placeholder="Add a title"
                     maxLength={MAX_TITLE}
                     problem={(changed) => cardTitleProblem(changed, deck, card)}
+                    // Save is ready as soon as there's a title, not only once the field is left.
+                    onInput={(changed) => {
+                      setTitle(changed.trim());
+                      setProblem(null);
+                    }}
                     write={(changed) => {
                       setTitle(changed);
                       setProblem(null);

@@ -5,7 +5,6 @@ import {
   findCardDeck,
   type Deck,
   planReorder,
-  rankAtEnd,
   rankAtStart,
   validateTitle,
 } from "@tracecards/core";
@@ -26,8 +25,8 @@ export const DISCARD_CHANGES: Confirmation = {
 };
 
 /**
- * Shows the card form for a new card in `deck`, or in the first deck. The card goes at the end of
- * the deck it's saved to. A `draft` fills the form in to start with, and its bookmarks, which the
+ * Shows the card form for a new card in `deck`, or in the first deck. The card goes at the start
+ * of the deck it's saved to. A `draft` fills the form in to start with, and its bookmarks, which the
  * form doesn't show, are saved with the card. Resolves to its path once the form has closed, or
  * null when no card was created.
  */
@@ -52,7 +51,7 @@ export async function newCard(
         deck: target,
         title,
         description: description || undefined,
-        rank: rankAtEnd(target.cards),
+        rank: rankAtStart(target.cards),
         // A new card has no cover to re-crop or remove.
         cover: cover && "image" in cover ? cover : undefined,
         bookmarks: draft?.bookmarks,

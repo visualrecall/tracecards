@@ -60,8 +60,8 @@ export function planReorder(
 }
 
 /**
- * The rank for an item added after the last of `items`, which must be in display order, as a card
- * created in a deck or moved into one: the whole number after the last item's rank. Undefined when
+ * The rank for an item added after the last of `items`, which must be in display order: the whole
+ * number after the last item's rank. Undefined when
  * the last item has no rank, or there are no items: the added item then has no rank either, and
  * sorts among the other unranked items. Either way only the added item is written.
  */
@@ -72,7 +72,7 @@ export function rankAtEnd(items: readonly { rank?: number | undefined }[]): numb
 
 /**
  * The rank for an item added before the first of `items`, which must be in display order, as a
- * card moved into a deck: the whole number below the first item's rank, or 1 when nothing is
+ * card created in a deck or moved into one: the whole number below the first item's rank, or 1 when nothing is
  * ranked, since unranked items sort after ranked ones. Undefined when there are no items: the
  * added item then has no rank. Either way only the added item is written.
  */

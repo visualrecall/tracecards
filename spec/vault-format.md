@@ -104,9 +104,8 @@ When the user moves a card or deck, it gets a `rank` that puts it between its ne
 ### Adding cards
 
 - **A new card** is a file `<title>.md` directly in its deck's folder. It's written with an `id`, a `created` time (now, in UTC, to the second), its `description` and cover if it has them (see [Setting a cover](#setting-a-cover)), a `rank` as below, and its bookmarks if it has them, the first one marked `primary` (see [Changing bookmarks](#changing-bookmarks) for how each is read and named).
-- **A new card goes at the end of the deck:** when the deck's last card has a `rank`, the new card gets the whole number after it. Otherwise it has no `rank`, so it sorts among the other unranked cards, after those with an older `created`. So only the new card is written.
 - **A moved card** goes directly into the other deck's folder, from any depth in its old deck, keeping its file name and fields. Only its `rank` changes, as below.
-- **A moved card goes at the start of the deck,** and so does a card dropped on its own deck: it gets the whole number below the first card's `rank`, or 1 when no card in the deck is ranked, so only the moved card is written. In an empty deck it has no `rank` (a moved card's is removed).
+- **A new or moved card goes at the start of the deck,** and so does a card dropped on its own deck: it gets the whole number below the first card's `rank`, or 1 when no card in the deck is ranked, so only that card is written. In an empty deck it has no `rank` (a moved card's is removed).
 - **Titles are unique within a deck,** ignoring letter case: implementations don't create, rename or move a card into a deck that has another card with the same title at any depth. Otherwise two cards in a deck could look the same, and on macOS and Windows, which ignore case in file names, couldn't share a folder.
 
 ### Changing bookmarks

@@ -81,6 +81,9 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
   const focusTitle = useRef(false);
   const titleField = useRef<HTMLTextAreaElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLDivElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const id = useId();
 
   const deck = decks.find((candidate) => candidate.name === deckName) ?? request.deck;
@@ -97,6 +100,31 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
 
   // The title has the focus as the modal opens.
   useLayoutEffect(toTitle, []);
+
+  // On the Text tab, the fields move down so the title's text is on the card's title line, under
+  // its cover: how far depends on the card's size and the tabs above, so it's measured, and again
+  // whenever the form changes size. The styles use it only while the card is beside the fields.
+  useLayoutEffect(() => {
+    const stepsElement = steps.current;
+    const cardText = side.current?.querySelector<HTMLElement>(".tracecards-card-text");
+    const title = titleField.current;
+    const field = stepsElement?.querySelector<HTMLElement>(".tracecards-card-words-field");
+    if (!stepsElement || !cardText || !title || !field) return;
+    const align = () => {
+      const view = stepsElement.ownerDocument.defaultView;
+      if (!view) return;
+      const top = (element: HTMLElement) =>
+        element.getBoundingClientRect().top + parseFloat(view.getComputedStyle(element).paddingTop);
+      // From where the field would be without the offset it has now.
+      const applied = parseFloat(view.getComputedStyle(field).marginTop) || 0;
+      const offset = Math.max(0, applied + top(cardText) - top(title));
+      stepsElement.style.setProperty("--tracecards-words-offset", `${Math.round(offset)}px`);
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    if (form.current) observer.observe(form.current);
+    return () => observer.disconnect();
+  }, [tab, textOnCard]);
 
   useEffect(() => {
     if (tab === "pixabay" && focusSearch.current) {
@@ -182,7 +210,6 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
   };
 
   // An app that keeps Cmd or Ctrl+T, +I and +G for itself sends them as this event instead.
-  const form = useRef<HTMLDivElement>(null);
   const onSourceEvent = useEffectEvent((event: Event) => {
     const { detail } = event as CustomEvent<unknown>;
     if (detail === "text" || detail === "pixabay" || detail === "generate") choose(detail);
@@ -248,7 +275,7 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
             </div>
             <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
               {tab === "text" && !textOnCard && (
-                <div className="tracecards-card-form-steps">
+                <div ref={steps} className="tracecards-card-form-steps">
                   <CardWords
                     title={title}
                     description={description}
@@ -280,7 +307,7 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
             </div>
           </div>
         </div>
-        <div className="tracecards-card-form-side">
+        <div ref={side} className="tracecards-card-form-side">
           <CardFace
             card={preview}
             cover={

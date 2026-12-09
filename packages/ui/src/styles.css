@@ -1341,10 +1341,10 @@
 }
 
 /*
- * The title and the description, written as one text in one field: the first line is the title,
- * in larger type, and the description starts under a line. The field is two thirds of the width,
- * in the middle, over the picture search. It has no border: it's filled in the colour of the
- * card's own text, under its cover, and the two textareas in it have no borders of their own.
+ * The title and the description, each in a box of its own under its label, as a form's fields
+ * are. The field is two thirds of the width, in the middle, over the picture search. The boxes
+ * are drawn round the textareas, which have no borders of their own, and the one being written in
+ * gets the theme's focus border: not the accent, which some themes make loud.
  */
 .tracecards-card-words-field {
   display: flex;
@@ -1357,40 +1357,57 @@
 .tracecards-card-words {
   display: flex;
   flex-direction: column;
+  gap: var(--size-2-3);
+}
+
+.tracecards-card-words-label {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+}
+
+.tracecards-card-words-title + .tracecards-card-words-label {
+  margin-top: var(--size-4-3);
+}
+
+.tracecards-card-words .tracecards-autosize {
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-modifier-form-field);
   cursor: text;
+}
+
+.tracecards-card-words .tracecards-autosize:focus-within {
+  border-color: var(--background-modifier-border-focus);
 }
 
 /* Each textarea and its hidden copy (see .tracecards-autosize) are styled alike, so the copy
    sizes the textarea right. These beat Obsidian's styles for textareas, including when focused. */
 .tracecards-card-words .tracecards-autosize > textarea,
 .tracecards-card-words .tracecards-autosize::after {
-  padding: var(--size-4-3) var(--size-4-4) var(--size-4-2);
+  padding: var(--size-4-2) var(--size-4-3);
   border: none;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   color: var(--text-normal);
   font-family: inherit;
-  font-size: calc(var(--font-ui-medium) * 1.1);
-  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-medium);
   line-height: var(--line-height-normal);
-}
-
-/* The line between the title and the description, inset as far as the text. */
-.tracecards-card-words-description {
-  margin: 0 var(--size-4-4);
-  border-top: 1px solid var(--background-modifier-border);
 }
 
 .tracecards-card-words .tracecards-card-words-description > textarea,
 .tracecards-card-words .tracecards-card-words-description::after {
-  /* Three lines, so there's clearly room to write. */
-  min-height: calc(3lh + var(--size-4-2) + var(--size-4-3));
-  padding: var(--size-4-2) 0 var(--size-4-3);
-  font-size: var(--font-ui-medium);
+  /* Four lines, so there's clearly room to write. */
+  min-height: calc(4lh + 2 * var(--size-4-2));
   font-weight: var(--font-normal);
+}
+
+/* Fainter than the theme makes them, so empty boxes read as places to write, not as text. */
+.tracecards-card-words textarea::placeholder {
+  color: var(--text-faint);
+  opacity: 0.55;
 }
 
 /* A textarea that grows with its text: a hidden copy of the text sizes the grid cell both are in. */
@@ -1772,6 +1789,14 @@
 .tracecards-card-form-steps .tracecards-card-words-field {
   width: auto;
   align-self: stretch;
+}
+
+/* Beside the card, the fields move down so the title's box is on the card's title line, under
+   its cover: CardForm measures how far. A narrow form has the card under them instead. */
+@container (width >= 720px) {
+  .tracecards-card-form-steps .tracecards-card-words-field {
+    margin-top: var(--tracecards-words-offset, 0px);
+  }
 }
 .tracecards-hint {
   color: var(--text-faint);

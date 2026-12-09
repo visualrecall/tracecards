@@ -32,11 +32,12 @@ interface CardWordsProps {
 }
 
 /**
- * The card's title and description, written as one text: the first line is the title, in larger
- * type, and the rest, under a line, is the description. Enter in the title starts the description,
- * taking what's after the cursor with it, and Backspace at the description's start comes back,
- * joining the two again when the title has room. A pasted text's first line goes in the title and
- * the rest in the description. Down in the title and Up at the description's top go between them.
+ * The card's title and description, each in a box of its own under its label, and written as one
+ * text all the same: the first line is the title and the rest the description. Enter in the title
+ * starts the description, taking what's after the cursor with it, and Backspace at the
+ * description's start comes back, joining the two again when the title has room. A pasted text's
+ * first line goes in the title and the rest in the description. Down in the title and Up at the
+ * description's top go between them.
  */
 export function CardWords({
   title,
@@ -140,7 +141,7 @@ export function CardWords({
   return (
     <div className="tracecards-card-words-field">
       <div className="tracecards-card-words">
-        <label htmlFor={`${id}-title`} className="tracecards-visually-hidden">
+        <label htmlFor={`${id}-title`} className="tracecards-card-words-label">
           Title
         </label>
         <div className="tracecards-autosize tracecards-card-words-title" data-value={title}>
@@ -167,7 +168,7 @@ export function CardWords({
             }}
           />
         </div>
-        <label htmlFor={`${id}-description`} className="tracecards-visually-hidden">
+        <label htmlFor={`${id}-description`} className="tracecards-card-words-label">
           Description
         </label>
         <div

@@ -177,6 +177,13 @@ body.is-phone .tracecards-card-modal :is(.modal-header-button, .modal-close-butt
   color: var(--icon-color);
 }
 
+/* The chosen row, where Enter goes. Obsidian marks it with its hover grey, which in light themes
+   is a very pale grey on white, near the grey of a card without a cover; the tint of the accent
+   the chosen deck has on the pad shows. Dark themes keep Obsidian's own. */
+.theme-light .tracecards-search .suggestion-item.is-selected {
+  background-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2);
+}
+
 /* Search rows: a card's cover, small, then its title over its deck's name; a deck's
    icon, then its name. */
 .tracecards-search-result {

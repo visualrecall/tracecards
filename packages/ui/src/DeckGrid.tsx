@@ -270,7 +270,7 @@ export function DeckGrid({
   }, [shown, current, focusCard]);
 
   // Turn to the card's page, or scroll to it. A new card then becomes the current card, takes the
-  // focus and plays the pop.
+  // focus when it was made from the keyboard, and plays the pop.
   const revealPath = reveal?.path ?? null;
   const revealNew = reveal?.isNew ?? false;
   const revealIndex =
@@ -288,7 +288,17 @@ export function DeckGrid({
     }
     const element = items.current.get(revealPath);
     if (!paged) element?.scrollIntoView({ block: "nearest" });
-    if (revealNew) element?.focus({ preventScroll: true });
+    if (revealNew && element) {
+      element.focus({ preventScroll: true });
+      // Made with the mouse, the card wouldn't show its frame, and a focus that doesn't show
+      // would come back framed when a dialog closed with a key, such as the card's modal on Esc.
+      // So the screen keeps the focus, in deck mode, as after any click.
+      if (!element.matches(":focus-visible")) {
+        list.current
+          ?.closest<HTMLElement>(".tracecards-grid-screen")
+          ?.focus({ preventScroll: true });
+      }
+    }
     onRevealed();
   }, [revealPath, revealNew, revealIndex, revealHere, paged, onPageChange, onRevealed]);
 

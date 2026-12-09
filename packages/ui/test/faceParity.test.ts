@@ -63,8 +63,14 @@ describe("the card styles and the print images", () => {
     expect(em(description["font-size"])).toBe(FACE_TEXT.description.size);
     expect(parseFloat(description["line-height"] ?? "")).toBe(FACE_TEXT.description.lineHeight);
     expect(em(description["margin-top"])).toBe(FACE_TEXT.description.gap);
-    // It fades out over its last stretch, which the print images fade the same.
-    expect(description["mask-image"]).toContain(`calc(100% - ${FACE_TEXT.description.fade}em)`);
+    // When it's cut off, it fades out over its last stretch, which the print images fade the same.
+    expect(description["animation"]).toContain("tracecards-cut-fade");
+    expect(description["animation-timeline"]).toBe("scroll(self)");
+    expect(withoutComments).toMatch(
+      new RegExp(
+        `@keyframes tracecards-cut-fade[^@]*mask-image:[^;]*calc\\(100% - ${FACE_TEXT.description.fade}em\\)`,
+      ),
+    );
     // Its line breaks show and its runs of spaces are one, as the print images set it.
     expect(description["white-space"]).toBe("pre-line");
   });
@@ -204,6 +210,13 @@ describe("layoutFace", () => {
     expect([oneLine.titleLines, twoLines.titleLines]).toEqual([1, 2]);
     expect(oneLine.lines).toBeGreaterThan(twoLines.lines);
     expect(MAX_DESCRIPTION / 25).toBeLessThanOrEqual(twoLines.lines);
+  });
+
+  it("fades the description only when it's cut off", () => {
+    const at = (description: string) =>
+      layoutFace({ title: "Title", description }, shape(CARD_SIZE.width), linear).description.cut;
+    expect(at("A short one.")).toBe(false);
+    expect(at("word ".repeat(400).trim())).toBe(true);
   });
 
   it("has no description lines for a card without one", () => {

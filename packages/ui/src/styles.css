@@ -537,7 +537,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Fills the rest of the card and fades out where it's cut off. */
+/* Fills the rest of the card, and fades out where it's cut off. */
 .tracecards-card-description {
   flex: 1;
   min-height: 0;
@@ -551,7 +551,18 @@
   overflow-wrap: anywhere;
   /* Its line breaks show, as they were typed, and as the print images keep them. */
   white-space: pre-line;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+  /* Only when it's cut off: the fade is an animation on its own scrolling, which runs only when
+     the text is longer than its room, so a last line that fits stays whole. Where browsers can't
+     tie an animation to scrolling, it runs at once and the text always fades. */
+  animation: tracecards-cut-fade linear both;
+  animation-timeline: scroll(self);
+}
+
+@keyframes tracecards-cut-fade {
+  from,
+  to {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4em), transparent);
+  }
 }
 
 /* Cover: a 3:2 frame. The image's position and size come from the crop, set inline. */
@@ -863,7 +874,7 @@
 }
 
 .tracecards-card-description.tracecards-face-field {
-  mask-image: none;
+  animation: none;
 }
 
 .tracecards-face-field > textarea {

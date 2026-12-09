@@ -232,14 +232,15 @@ export interface FaceLayout {
   title: { size: number; lineHeight: number; lines: TextLine[] };
   /**
    * The description's lines, down to the one that starts at the box's bottom. The box fills what
-   * the title leaves, cuts off what doesn't fit and fades out over its last `fade` pixels, as the
-   * description does on the screen.
+   * the title leaves and cuts off what doesn't fit; when it cuts something off, `cut`, it fades out
+   * over its last `fade` pixels, as the description does on the screen.
    */
   description: {
     size: number;
     lineHeight: number;
     lines: TextLine[];
     box: { left: number; width: number; top: number; bottom: number; fade: number };
+    cut: boolean;
   };
 }
 
@@ -284,18 +285,24 @@ export function layoutFace(
     fade: description.fade * descriptionSize,
   };
   const lines: TextLine[] = [];
+  let cut = false;
   if (card.description) {
     const measureDescription: Measure = (text) => measure(text, "description", descriptionSize);
-    for (const text of wrapText(card.description, width, measureDescription)) {
+    const wrapped = wrapText(card.description, width, measureDescription);
+    for (const text of wrapped) {
       const top = box.top + lines.length * descriptionHeight;
       if (top >= box.bottom) break;
       lines.push({ text, top });
     }
+    // Cut off when lines were left out, or the last one runs past the box's end. A browser rounds
+    // to a pixel, so less than one over still fits.
+    const end = box.top + lines.length * descriptionHeight;
+    cut = lines.length < wrapped.length || end - box.bottom >= 1;
   }
   return {
     em,
     title: { size: titleSize, lineHeight: titleHeight, lines: titleLines },
-    description: { size: descriptionSize, lineHeight: descriptionHeight, lines, box },
+    description: { size: descriptionSize, lineHeight: descriptionHeight, lines, box, cut },
   };
 }
 
@@ -338,7 +345,7 @@ async function drawFace(
   context.textBaseline = "alphabetic";
 
   // A line goes where the browser puts it: the font's height centred in the line's box.
-  const { box } = layout.description;
+  const { box, cut } = layout.description;
   const drawLines = (part: "title" | "description", colour: string) => {
     const { size, lineHeight, lines } = layout[part];
     context.font = `${fonts[part]} ${size}px ${FACE_FONT}`;
@@ -352,17 +359,20 @@ async function drawFace(
   };
   drawLines("title", colours.title);
 
-  // The description is cut off at its box's end, fading out over the last of it.
+  // The description is cut off at its box's end, fading out over the last of it when something is
+  // cut off.
   context.save();
   context.beginPath();
   context.rect(box.left, box.top, box.width, box.bottom - box.top);
   context.clip();
   drawLines("description", colours.text);
-  const fade = context.createLinearGradient(0, box.bottom - box.fade, 0, box.bottom);
-  fade.addColorStop(0, rgba(colours.paper, 0));
-  fade.addColorStop(1, rgba(colours.paper, 1));
-  context.fillStyle = fade;
-  context.fillRect(box.left, box.bottom - box.fade, box.width, box.fade);
+  if (cut) {
+    const fade = context.createLinearGradient(0, box.bottom - box.fade, 0, box.bottom);
+    fade.addColorStop(0, rgba(colours.paper, 0));
+    fade.addColorStop(1, rgba(colours.paper, 1));
+    context.fillStyle = fade;
+    context.fillRect(box.left, box.bottom - box.fade, box.width, box.fade);
+  }
   context.restore();
   return canvas;
 }

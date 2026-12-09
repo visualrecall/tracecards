@@ -981,8 +981,10 @@
   opacity: 0.85;
 }
 
+/* It grows a little, drawn over its neighbours so they don't cover its frame. */
 .tracecards-deck-pad.is-card-drop .tracecards-deck-tile.is-drop-target,
 .tracecards-deck-pad.is-deck-drop .tracecards-deck-tile.is-deck-target {
+  z-index: 1;
   outline-offset: 0;
   scale: 1.08;
 }
@@ -3756,4 +3758,88 @@ button.tracecards-print-change:hover {
   font-weight: var(--font-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/*
+ * Light themes. A card filled with the theme's secondary background, as in dark themes, is
+ * almost the page's own colour in many light themes, so it blends in. There a card is the theme's
+ * primary background with an edge of its own instead: a hairline in the theme's border colour. It
+ * stays flat, as in dark themes, with a shadow only while dragged. That holds whatever the gap
+ * between a theme's backgrounds, and wherever a card shows: the grid, the card screen and the
+ * card form. The grid's page is a shade darker than the theme's background, mixed from its own
+ * colours, so the cards sit on it as on a table. On the deck pad each deck is a small card the
+ * same way, the chosen one in a tint of the accent, and the empty places are dashed outlines,
+ * with no panel behind them.
+ */
+.theme-light .tracecards-grid-screen {
+  background: var(--tracecards-light-page);
+}
+
+.theme-light {
+  --tracecards-light-page: color-mix(in srgb, var(--background-primary), var(--text-normal) 7%);
+  --tracecards-light-edge: 0 0 0 1px var(--background-modifier-border);
+}
+
+.theme-light .tracecards-card-face {
+  background: var(--background-primary);
+  box-shadow: var(--tracecards-light-edge);
+}
+
+.theme-light .tracecards-deck-pad {
+  background: none;
+}
+
+.theme-light .tracecards-deck-pad .tracecards-deck-tile:not(.is-empty) {
+  background: var(--background-primary);
+  box-shadow: var(--tracecards-light-edge);
+  opacity: 1;
+}
+
+/* A deck under the pointer keeps its usual tint, over the white. */
+.theme-light
+  .tracecards-deck-pad
+  .tracecards-deck-tile:not(.is-empty, [aria-selected="true"]):hover {
+  background:
+    linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
+    var(--background-primary);
+}
+
+/* The chosen deck is filled with a tint of the accent, as in dark themes, strong enough to show
+   on white. */
+.theme-light .tracecards-deck-pad .tracecards-deck-tile[aria-selected="true"] {
+  background:
+    linear-gradient(
+      hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2),
+      hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.2)
+    ),
+    var(--background-primary);
+  box-shadow: 0 0 0 1px hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.25);
+  color: var(--text-normal);
+}
+
+.theme-light .tracecards-deck-pad .tracecards-deck-tile.is-empty {
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--background-modifier-border-hover);
+  outline-offset: -1px;
+}
+
+/* A dragged card keeps its edge under the lift's shadow. Shrunk near the pad, the edge is drawn
+   wider by as much as the card shrinks, so it's still a pixel on screen. */
+.theme-light .tracecards-card[data-dnd-dragging] .tracecards-card-face {
+  box-shadow:
+    0 0 0 1px var(--background-modifier-border-hover),
+    var(--shadow-l);
+}
+
+.theme-light .tracecards-card.is-near-deck > .tracecards-card-face {
+  box-shadow:
+    0 0 0 calc(1px / var(--tracecards-near-scale)) var(--background-modifier-border-hover),
+    var(--shadow-l);
+}
+
+/* What flies into the tile on a drop: a card's white, with its edge. */
+.theme-light .tracecards-drop-proxy {
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px var(--background-modifier-border-hover);
 }

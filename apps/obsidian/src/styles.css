@@ -248,6 +248,12 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="tracecards-grid"] > .vie
   }
 }
 
+/* In light themes the grid's page is a shade darker than the theme's background (see the light
+   themes' styles in the UI package), out to the view's edges. */
+.theme-light .workspace-leaf-content[data-type="tracecards-grid"] > .view-content {
+  background: var(--tracecards-light-page);
+}
+
 /* On phones the screen lays itself out to the edges of the view, under Obsidian's header and over
    its bar, so it can keep its buttons above the bar. */
 .is-phone .workspace-leaf-content[data-type="tracecards-grid"] > .view-content {

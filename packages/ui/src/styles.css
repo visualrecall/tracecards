@@ -1295,40 +1295,19 @@
 }
 
 /*
- * The form's tabs, as a switch at the top of the left side, staying there while Pixabay's images
- * or Generate's pictures scroll under it. The switch's tint is laid over the modal's background,
- * so the images don't show through it, and a band of that background, the side's width, hides
- * them beside it: a shadow, which can be wider than the side without making it scroll sideways,
- * cut to the switch's height and a little under it.
+ * The form's tabs look like the card screen's, and stay at the top of the left side while
+ * Pixabay's images or Generate's pictures scroll under them. A band of the modal's background,
+ * the side's width, hides the images beside them: a shadow, which can be wider than the side
+ * without making it scroll sideways, cut to the tabs' height and a little under them.
  */
 .tracecards-card-form .tracecards-tabs {
   position: sticky;
   z-index: 1;
   top: 0;
-  align-self: flex-start;
-  gap: 2px;
-  padding: 3px;
-  border: none;
-  border-radius: var(--radius-m);
-  background:
-    linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)),
-    var(--background-primary);
+  margin-right: 0;
+  background: var(--background-primary);
   box-shadow: 0 0 0 100vmax var(--background-primary);
   clip-path: inset(calc(-1 * var(--size-4-1)) -100vmax calc(-1 * var(--size-4-2)));
-}
-
-.tracecards-card-form .tracecards-tabs .tracecards-tab {
-  height: 28px;
-  margin: 0;
-  padding: 0 var(--size-4-3);
-  border: none;
-  border-radius: var(--radius-s);
-}
-
-/* A small shadow on every side alike, as on the picture search's switch. */
-.tracecards-card-form .tracecards-tabs .tracecards-tab[aria-selected="true"] {
-  background: var(--background-primary);
-  box-shadow: 0 0 2px rgb(0 0 0 / 0.2);
 }
 
 .tracecards-card-form-content {

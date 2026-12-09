@@ -28,7 +28,7 @@ export interface UpdateOffer {
 }
 
 /** How long after a notice the next one waits, in milliseconds, by whether it's urgent. */
-export const REMIND_AFTER = { normal: 7 * 24 * 60 * 60 * 1000, urgent: 24 * 60 * 60 * 1000 };
+export const REMIND_AFTER = { normal: 14 * 24 * 60 * 60 * 1000, urgent: 24 * 60 * 60 * 1000 };
 
 /**
  * Reads an update feed. Fields it doesn't know are ignored, so later releases can add some. A
@@ -88,7 +88,7 @@ export function chooseOffer(
 }
 
 /**
- * Whether to show the offer now: when no notice has been shown yet, or the last one was a week
+ * Whether to show the offer now: when no notice has been shown yet, or the last one was two weeks
  * ago, or a day ago when it's urgent.
  */
 export function isOfferDue(offer: UpdateOffer, lastShown: number | null, now: number): boolean {

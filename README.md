@@ -118,7 +118,7 @@ Every field is described in the [vault format spec](spec/vault-format.md).
 
 The plugin works offline, needs no account and has no telemetry. It looks up its latest version, bookmarks load images and titles from other sites, and three optional features use services you sign up to yourself:
 
-- **New versions:** once a day, Tracecards reads a small file about its latest release from GitHub (`https://github.com/visualrecall/tracecards/releases/latest/download/update.json`), to tell you when a new version is out, at most once a week. Nothing about you or your vault is sent, and nothing is installed: updating stays with Obsidian's Community plugins. Turn it off with "Check for new versions" in Settings → Tracecards.
+- **New versions:** once a day, Tracecards reads a small file about its latest release from GitHub (`https://github.com/visualrecall/tracecards/releases/latest/download/update.json`), to tell you when a new version is out, at most once every two weeks. Nothing about you or your vault is sent, and nothing is installed: updating stays with Obsidian's Community plugins. Turn it off with "Check for new versions" in Settings → Tracecards.
 
 - **Site icons** for links in the Bookmarks tab come from Google (`https://www.google.com/s2/favicons`), which receives each link's domain, whenever the tab is shown.
 - **Video thumbnails** come from YouTube (`https://i.ytimg.com`), in the Videos tab.

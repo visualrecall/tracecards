@@ -50,8 +50,8 @@ export class UpdatePrompts {
   }
 
   /**
-   * Shows the offer, which stays until it's closed. However it's closed, the next notice waits a
-   * week, or a day when the update is urgent.
+   * Shows the offer, which stays until it's closed. However it's closed, the next notice waits
+   * two weeks, or a day when the update is urgent.
    */
   private showOffer(): void {
     const offer = this.updates.offer.getSnapshot();

@@ -74,8 +74,8 @@ export class Updates {
 
   /**
    * Offers the newer release the last check found, or the newest that has run with these
-   * settings, as synced from another device, which needs no network: once a week at most, or once
-   * a day when it's urgent.
+   * settings, as synced from another device, which needs no network: once every two weeks at
+   * most, or once a day when it's urgent.
    */
   refresh(): void {
     const candidate = chooseOffer(

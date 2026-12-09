@@ -4,8 +4,8 @@
 /*
  * Card modal: a fixed size within the window, with the grid behind it blurred and dimmed almost
  * to black. The class is on Obsidian's modal container, which holds the background and the
- * modal. Obsidian fades the background in to 85% opacity, so black gives 85% black. On phones
- * Obsidian shows modals full screen.
+ * modal. Obsidian fades the background in to 85% opacity, set on the element itself, so 97% needs
+ * !important; it leaves almost nothing showing. On phones Obsidian shows modals full screen.
  */
 body:not(.is-phone) :is(.tracecards-card-modal, .tracecards-card-form-modal) {
   backdrop-filter: blur(3px);
@@ -13,6 +13,7 @@ body:not(.is-phone) :is(.tracecards-card-modal, .tracecards-card-form-modal) {
 
 :is(.tracecards-card-modal, .tracecards-card-form-modal) .modal-bg {
   background-color: black;
+  opacity: 0.97 !important;
 }
 
 body:not(.is-phone) .tracecards-card-modal .modal {

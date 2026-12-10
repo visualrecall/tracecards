@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.10.0",
+    "headline": "Play a card's videos in its Videos tab",
+    "notes": [
+      "Cards have a Videos tab: YouTube links play in the card, even after you go back to the note.",
+      "Light themes look better.",
+      "New and moved cards go to the start of their deck.",
+      "The card form matches the card screen, and big vaults are faster."
+    ]
+  },
+  {
     "version": "0.9.1",
     "headline": "Choose the icon of decks without one of their own",
     "notes": [

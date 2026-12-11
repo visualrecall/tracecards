@@ -2613,6 +2613,11 @@
   background: color-mix(in srgb, var(--background-secondary) 60%, #000);
 }
 
+/* A light card only goes dark if the theme is dark: darkened, it turns a flat grey. */
+.theme-light .tracecards-card-screen-face.is-playing .tracecards-card-face {
+  background: var(--background-primary);
+}
+
 .tracecards-card-screen-face.is-playing .tracecards-card-face > * {
   visibility: hidden;
 }
@@ -3807,7 +3812,7 @@ button.tracecards-print-change:hover {
  * same way, the chosen one in a tint of the accent, and the empty places are dashed outlines,
  * with no panel behind them.
  */
-.theme-light .tracecards-grid-screen {
+.theme-light :is(.tracecards-grid-screen, .tracecards-card-screen) {
   background: var(--tracecards-light-page);
 }
 

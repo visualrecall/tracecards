@@ -8,6 +8,7 @@ import { DISCARD_CHANGES } from "../cardActions";
 import { CardForm } from "../CardForm";
 import { CardScreen } from "../CardScreen";
 import { type MenuEntry, useHost } from "../host";
+import { ICONS } from "../icons";
 import type { Overlay, WebHost } from "./host";
 import type { FileVault } from "./vault";
 
@@ -350,6 +351,8 @@ function Suggest<T>({
   );
 }
 
+/** Decks that aren't on the pad, to attach one, or a new deck, as the Obsidian plugin's picker
+    (apps/obsidian/src/modals.ts) offers them. */
 function DeckPicker({
   decks,
   onPick,
@@ -358,16 +361,21 @@ function DeckPicker({
   onPick: (deck: Deck | "new" | null) => void;
 }) {
   type Choice = Deck | "new";
-  const items = (query: string): Choice[] => [
-    ...decks.filter((deck) => deck.name.toLowerCase().includes(query.toLowerCase())),
-    "new",
-  ];
+  const items = (query: string): Choice[] => {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matching = decks.filter((deck) =>
+      words.every((word) => deck.name.toLowerCase().includes(word)),
+    );
+    // As in the card search: first until something is typed, then after the matches, so Enter
+    // picks the best one.
+    return words.length === 0 ? ["new", ...matching] : [...matching, "new"];
+  };
   return (
     <Suggest<Choice>
-      placeholder="Find a deck to put here"
+      placeholder="Search decks to attach, or create a new one"
       items={items}
-      label={(item) => (item === "new" ? "New deck…" : `${item.name} (${item.cards.length})`)}
-      icon={(item) => (item === "new" ? "plus" : (item.icon ?? "layers"))}
+      label={(item) => (item === "new" ? "New deck…" : item.name)}
+      icon={(item) => (item === "new" ? ICONS.add : (item.icon ?? ICONS.deck))}
       onPick={onPick}
     />
   );

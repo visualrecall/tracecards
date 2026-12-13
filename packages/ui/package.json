@@ -15,6 +15,7 @@
     "@dnd-kit/dom": "^0.5.1",
     "@dnd-kit/react": "^0.5.1",
     "@tracecards/core": "^0.0.0",
+    "lucide": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-easy-crop": "6.2.4"

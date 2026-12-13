@@ -51,5 +51,16 @@ export default defineConfig([
     },
   },
 
+  // The web host, for apps that show Tracecards in a web page rather than Obsidian: it uses the
+  // browser's own APIs, which Obsidian's rules steer plugins away from.
+  {
+    files: ["packages/ui/src/web/**", "packages/ui/test/web.test.ts"],
+    rules: {
+      "obsidianmd/platform": "off",
+      "obsidianmd/prefer-window-timers": "off",
+      "no-restricted-globals": "off",
+    },
+  },
+
   prettier,
 ]);

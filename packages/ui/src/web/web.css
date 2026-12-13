@@ -5,6 +5,7 @@
  * --interactive-hover, --interactive-accent-hover and --text-accent-hover, for hovered buttons;
  * --tracecards-web-chevron, a drop-down's chevron (a url());
  * --tracecards-web-warning, a menu's warning items (else --text-error).
+ * Like Obsidian, the page should size boxes with their padding (`box-sizing: border-box`).
  */
 
 /* The focus back on what opened a dialog with the mouse: no ring (Overlays.tsx). */

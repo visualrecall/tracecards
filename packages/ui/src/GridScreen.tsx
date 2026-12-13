@@ -147,7 +147,9 @@ export function GridScreen({
           </button>
         }
       >
-        No decks yet. Each folder inside “{folder}” is a deck.
+        {/* Hosts without a folder, such as web apps, keep decks somewhere a folder name doesn't
+            describe. */}
+        {folder ? `No decks yet. Each folder inside “${folder}” is a deck.` : "No decks yet."}
       </Message>
     );
   }

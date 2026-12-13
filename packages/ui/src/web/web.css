@@ -1,0 +1,467 @@
+/*
+ * What Obsidian draws for the plugin, for Tracecards' screens in a web page (`@tracecards/ui/web`):
+ * modals, menus, suggest lists, buttons, inputs, messages and search. The colours are Obsidian's
+ * theme variables, which the page sets; besides Obsidian's own, it sets:
+ * --interactive-hover, --interactive-accent-hover and --text-accent-hover, for hovered buttons;
+ * --tracecards-web-chevron, a drop-down's chevron (a url());
+ * --tracecards-web-warning, a menu's warning items (else --text-error).
+ */
+
+/* The focus back on what opened a dialog with the mouse: no ring (Overlays.tsx). */
+.tracecards-web-quiet-focus:focus-visible {
+  outline: none !important;
+}
+
+.svg-icon {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: 1.75;
+}
+
+/* Buttons and inputs, as Obsidian draws them. */
+.modal-container button {
+  /* As Obsidian lays out every button: Tracecards' styles space a button's icon and text with
+     `gap`, which needs a flex box. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  background: var(--interactive-normal);
+  border: 0;
+  border-radius: var(--radius-s);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.modal-container button:hover {
+  background: var(--interactive-hover);
+}
+
+.modal-container button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.modal-container button.mod-cta:hover {
+  background: var(--interactive-accent-hover);
+}
+
+.modal-container button.mod-warning {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+/* The default look of text fields, as Obsidian's is: :where() keeps it weaker than any component's
+   own field styles (the add-link bar draws its frame on its label, not on the field). */
+:where(.modal-container :is(input[type="text"], input:not([type]), textarea)) {
+  font: inherit;
+  color: var(--text-normal);
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  padding: 6px 10px;
+}
+
+/* No ring round a text field while it's typed in: the caret already shows where the typing goes,
+   and the page stays calm. Other controls keep their ring for the keyboard. */
+.modal-container
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="url"],
+    textarea
+  ):focus-visible {
+  outline: none;
+}
+
+:where(.modal-container :is(input, textarea):focus-visible) {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: -1px;
+}
+
+/* Modals. */
+.modal-container {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+}
+
+.modal-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.modal-container:is(.tracecards-card-modal, .tracecards-card-form-modal) {
+  backdrop-filter: blur(3px);
+}
+
+.modal-container:is(.tracecards-card-modal, .tracecards-card-form-modal) .modal-bg {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 92vw);
+  max-height: 85vh;
+  padding: var(--size-4-6);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  outline: none;
+}
+
+.modal-title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+  margin-bottom: var(--size-4-3);
+  padding-right: 24px;
+}
+
+.modal-content {
+  min-height: 0;
+  overflow: auto;
+}
+
+.modal-close-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--text-faint) !important;
+  z-index: 1;
+}
+
+.modal-close-button::before {
+  content: "×";
+  font-size: 22px;
+  line-height: 26px;
+}
+
+.modal-close-button:hover {
+  color: var(--text-normal) !important;
+}
+
+.modal-button-container {
+  display: flex;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-4);
+}
+
+.tracecards-card-modal .modal {
+  width: 1100px;
+  height: 680px;
+  max-width: 95vw;
+  max-height: 90vh;
+  padding: var(--size-4-8) var(--size-4-2) var(--size-4-8) var(--size-4-8);
+}
+
+.tracecards-card-modal .modal-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.tracecards-card-modal .modal-content > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The card form as wide as an opened recap, with its card 440px tall: between Tracecards' form
+   (380px) and an opened card (500px), smaller only when the window's height leaves less room. */
+.tracecards-card-form-modal .modal {
+  width: min(1100px, 95vw);
+  height: min(660px, 90vh);
+  max-width: calc(100vw - 56px);
+  max-height: calc(100vh - 56px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.tracecards-card-form-modal .tracecards-card-form {
+  --tracecards-card-width: calc(min(440px, 90vh - 220px) * var(--tracecards-card-ratio));
+}
+
+/* No line between the form and its card: the card and the space round it set them apart. (In a
+   narrow form, with the card under the text, Tracecards' line above it stays.) */
+.tracecards-card-form-modal .tracecards-card-form-side {
+  border-left: none;
+}
+
+/* Drop-down lists, as Obsidian draws them: a button with a chevron. */
+.modal-container select.dropdown {
+  appearance: none;
+  height: 30px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--interactive-normal) var(--tracecards-web-chevron) no-repeat right 8px center /
+    14px;
+  color: var(--text-normal);
+  font: inherit;
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+
+.modal-container select.dropdown:hover {
+  border-color: var(--background-modifier-border-hover);
+}
+
+.modal-container select.dropdown:focus-visible {
+  outline: 2px solid var(--background-modifier-border-focus);
+  outline-offset: 1px;
+}
+
+.tracecards-card-form-modal .modal-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.tracecards-card-form-modal .modal-content > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The card's note: a plain text box where Obsidian has its editor. */
+.tracecards-web-note {
+  height: 100%;
+  display: flex;
+}
+
+/* No frame or focus ring: the note is the page's text, as in Obsidian's editor. */
+.tracecards-web-note textarea {
+  flex: 1;
+  outline: none !important;
+  resize: none;
+  min-height: 240px;
+  margin: var(--size-4-5) calc(var(--tracecards-face-space, 0px) + 6px) var(--size-4-5) 6px;
+  background: transparent !important;
+  border: 0 !important;
+  line-height: 1.6;
+}
+
+.tracecards-web-fields {
+  display: grid;
+  gap: var(--size-4-3);
+}
+
+.tracecards-web-field {
+  display: grid;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.tracecards-web-field-error {
+  color: var(--text-error);
+}
+
+/* Suggest lists: decks and icons. */
+.tracecards-web-suggest .modal {
+  width: min(520px, 92vw);
+  padding: var(--size-4-3);
+  align-self: start;
+  margin-top: 12vh;
+}
+
+.tracecards-web-suggest .modal-close-button {
+  display: none;
+}
+
+.prompt-input {
+  width: 100%;
+  font-size: var(--font-ui-medium) !important;
+  padding: 10px 12px !important;
+}
+
+.prompt-results {
+  margin-top: var(--size-4-2);
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+
+.suggestion-item.is-selected {
+  background: var(--background-modifier-active-hover);
+}
+
+.suggestion-icon {
+  display: inline-flex;
+  color: var(--icon-color);
+}
+
+/* Menus. */
+.menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 200px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 4px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-l);
+  font-size: var(--font-ui-small);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  outline: none;
+}
+
+.menu-item:is(:hover, :focus-visible, :focus) {
+  background: var(--background-modifier-hover);
+}
+
+.menu-item.is-warning {
+  color: var(--tracecards-web-warning, var(--text-error));
+}
+
+.menu-item-icon {
+  display: inline-flex;
+  color: var(--icon-color);
+}
+
+.menu-item-title {
+  flex: 1;
+}
+
+.menu-heading {
+  padding: 6px 8px 2px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--background-modifier-border);
+}
+
+.tracecards-web-submenu {
+  border-top: 1px solid var(--background-modifier-border);
+  margin-top: 4px;
+  padding-top: 2px;
+}
+
+/* Short messages. */
+.tracecards-web-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: grid;
+  gap: 8px;
+}
+
+.tracecards-web-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 10px 14px;
+  background: var(--interactive-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  font-size: var(--font-ui-small);
+}
+
+.tracecards-web-toasts .tracecards-web-toast button {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--text-accent);
+  color: var(--background-primary);
+  font: inherit;
+  font-weight: var(--font-semibold);
+  cursor: pointer;
+}
+
+.tracecards-web-toasts .tracecards-web-toast button:hover {
+  background: var(--text-accent-hover);
+}
+
+/* Search: like the deck picker, wider, with the Obsidian plugin's rows (apps/obsidian/src/styles.css). */
+.tracecards-web-search .modal {
+  width: min(640px, 92vw);
+  padding: var(--size-4-3);
+  align-self: start;
+  margin-top: 12vh;
+}
+
+.tracecards-web-search-empty {
+  padding: 14px 10px;
+  font-size: var(--font-ui-small);
+  color: var(--text-faint);
+}
+
+.tracecards-search-result {
+  gap: var(--size-4-3);
+}
+
+.tracecards-search-result .tracecards-cover {
+  width: 80px;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-border);
+}
+
+.tracecards-search-result .tracecards-cover-placeholder {
+  font-size: var(--font-ui-large);
+}
+
+.tracecards-search-new,
+.tracecards-search-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.tracecards-search-result .suggestion-content {
+  min-width: 0;
+}
+
+.tracecards-search-result .suggestion-title {
+  font-weight: var(--font-medium);
+}
+
+.tracecards-search-result .suggestion-note {
+  margin-top: var(--size-2-1);
+  font-size: var(--font-ui-smaller);
+  opacity: 0.5;
+}
+
+.suggestion-highlight {
+  color: var(--text-accent);
+  font-weight: var(--font-semibold);
+}

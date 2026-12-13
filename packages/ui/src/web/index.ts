@@ -1,6 +1,8 @@
-// Tracecards' screens in a web page rather than Obsidian (`@tracecards/ui/web`): a Host over a
-// file store, and what Obsidian draws for the plugin. An app supplies only the file store.
+// Tracecards' screens in a web page rather than Obsidian (`@tracecards/ui/web`, with its styles in
+// `@tracecards/ui/web.css`): a Host over a file store, and what Obsidian draws for the plugin.
+// An app supplies only the file store and the page's colours.
 export type { FileStore, VaultFile } from "./files";
 export { type Overlay, type Toast, WebHost, type WebHostOptions } from "./host";
+export { Modal, Overlays } from "./Overlays";
 export { RecentCards } from "./recent";
 export { FileVault, newId } from "./vault";

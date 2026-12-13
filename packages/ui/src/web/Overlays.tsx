@@ -1,0 +1,474 @@
+// Menus, dialogs, messages and the open card, shown over the screens. Obsidian draws these for
+// the plugin; here they're plain elements with Obsidian's classes, so the same styles apply
+// (web.css draws them).
+import type { Deck } from "@tracecards/core";
+import { icons } from "lucide";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { DISCARD_CHANGES } from "../cardActions";
+import { CardForm } from "../CardForm";
+import { CardScreen } from "../CardScreen";
+import { type MenuEntry, useHost } from "../host";
+import type { Overlay, WebHost } from "./host";
+import type { FileVault } from "./vault";
+
+interface OverlaysProps {
+  host: WebHost;
+  vault: FileVault;
+}
+
+export function Overlays({ host, vault }: OverlaysProps) {
+  const overlays = useSyncExternalStore(host.overlays.subscribe, host.overlays.getSnapshot);
+  const toasts = useSyncExternalStore(host.toasts.subscribe, host.toasts.getSnapshot);
+  return (
+    <>
+      {overlays.map((overlay, index) => (
+        <OverlayView key={index} overlay={overlay} host={host} vault={vault} />
+      ))}
+      <div className="tracecards-web-toasts" role="status">
+        {toasts.map((toast) => (
+          <div key={toast.id} className="tracecards-web-toast">
+            {toast.message}
+            {toast.action ? (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.action?.run();
+                  host.dismiss(toast.id);
+                }}
+              >
+                {toast.action.label}
+              </button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function OverlayView({ overlay, host, vault }: { overlay: Overlay } & OverlaysProps) {
+  const close = () => host.close(overlay);
+  switch (overlay.kind) {
+    case "menu":
+      return <Menu entries={overlay.entries} x={overlay.x} y={overlay.y} onClose={close} />;
+    case "confirm": {
+      const { confirmation, done } = overlay;
+      const answer = (ok: boolean) => {
+        close();
+        done(ok);
+      };
+      return (
+        <Modal title={confirmation.title} onClose={() => answer(false)}>
+          <p>{confirmation.message}</p>
+          <div className="modal-button-container">
+            <button
+              type="button"
+              className={confirmation.destructive ? "mod-warning" : "mod-cta"}
+              onClick={() => answer(true)}
+            >
+              {confirmation.cta}
+            </button>
+            <button type="button" onClick={() => answer(false)}>
+              Cancel
+            </button>
+          </div>
+        </Modal>
+      );
+    }
+    case "fields":
+      return <FieldsDialog overlay={overlay} onClose={close} />;
+    case "pickDeck":
+      return <DeckPicker decks={overlay.decks} onPick={(deck) => (close(), overlay.done(deck))} />;
+    case "pickIcon":
+      return <IconPicker onPick={(icon) => (close(), overlay.done(icon))} />;
+    case "sheet":
+      return (
+        <Modal title={overlay.sheet.title} onClose={close}>
+          {overlay.sheet.render(close)}
+        </Modal>
+      );
+    case "cardForm":
+      return <CardFormDialog overlay={overlay} onClose={close} host={host} />;
+    case "card":
+      return <CardDialog overlay={overlay} onClose={close} host={host} vault={vault} />;
+  }
+}
+
+/** A modal like Obsidian's: a dimmed background, the box, and a close button. Esc closes it. */
+export function Modal({
+  title,
+  className = "",
+  onClose,
+  children,
+}: {
+  title?: string;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    // Whether what opened it showed the keyboard's focus ring. Opened with the mouse, the focus
+    // comes back without one, though the dialog was closed with Enter or Esc.
+    const ring = previous?.matches(":focus-visible") ?? false;
+    const first = box.current?.querySelector<HTMLElement>(
+      "input, textarea, [contenteditable='true'], button.mod-cta",
+    );
+    (first ?? box.current)?.focus();
+    return () => {
+      if (!previous?.focus) return;
+      if (!ring) {
+        previous.classList.add("tracecards-web-quiet-focus");
+        previous.addEventListener(
+          "blur",
+          () => previous.classList.remove("tracecards-web-quiet-focus"),
+          { once: true },
+        );
+      }
+      previous.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <div
+      className={`modal-container mod-dim ${className}`}
+      onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), onClose())}
+    >
+      <div className="modal-bg" onClick={onClose} />
+      <div
+        className="modal"
+        ref={box}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
+        <button type="button" className="modal-close-button" aria-label="Close" onClick={onClose} />
+        {title ? <div className="modal-title">{title}</div> : null}
+        <div className="modal-content">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Menu({
+  entries,
+  x,
+  y,
+  onClose,
+}: {
+  entries: MenuEntry[];
+  x: number;
+  y: number;
+  onClose: () => void;
+}) {
+  const host = useHost();
+  const menu = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ left: x, top: y });
+  useEffect(() => {
+    const box = menu.current?.getBoundingClientRect();
+    if (box) {
+      setPosition({
+        left: Math.max(8, Math.min(x, innerWidth - box.width - 8)),
+        top: Math.max(8, Math.min(y, innerHeight - box.height - 8)),
+      });
+    }
+    menu.current?.querySelector<HTMLElement>(".menu-item")?.focus();
+    const away = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node)) onClose();
+    };
+    addEventListener("pointerdown", away, true);
+    return () => removeEventListener("pointerdown", away, true);
+  }, [x, y, onClose]);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>(".menu-item") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (event.key === "Escape") onClose();
+    else if (event.key === "ArrowDown" || event.key === "j")
+      items[(at + 1) % items.length]?.focus();
+    else if (event.key === "ArrowUp" || event.key === "k")
+      items[(at - 1 + items.length) % items.length]?.focus();
+    else return;
+    event.preventDefault();
+  };
+  const render = (list: MenuEntry[], depth = 0): ReactNode[] =>
+    list.map((entry, index) => {
+      if (entry === "separator")
+        return <div key={`${depth}-${index}`} className="menu-separator" />;
+      if ("heading" in entry)
+        return (
+          <div key={`${depth}-${index}`} className="menu-heading">
+            {entry.heading}
+          </div>
+        );
+      if ("entries" in entry) {
+        return (
+          <div key={`${depth}-${index}`} className="tracecards-web-submenu">
+            <div className="menu-heading">{entry.title}</div>
+            {render(entry.entries, depth + 1)}
+          </div>
+        );
+      }
+      return (
+        <div
+          key={`${depth}-${index}`}
+          className={`menu-item${entry.warning ? " is-warning" : ""}${entry.checked ? " mod-checked" : ""}`}
+          tabIndex={-1}
+          role="menuitem"
+          onClick={() => (onClose(), entry.onClick())}
+          onKeyDown={(event) =>
+            (event.key === "Enter" || event.key === " ") &&
+            (event.preventDefault(), onClose(), entry.onClick())
+          }
+        >
+          <span
+            className="menu-item-icon"
+            ref={(element) => {
+              if (element) host.setIcon(element, entry.icon);
+            }}
+          />
+          <span className="menu-item-title">{entry.title}</span>
+          {entry.checked ? <span className="menu-item-check">✓</span> : null}
+        </div>
+      );
+    });
+  return (
+    <div className="menu" ref={menu} role="menu" style={position} onKeyDown={onKeyDown}>
+      {render(entries)}
+    </div>
+  );
+}
+
+function FieldsDialog({
+  overlay,
+  onClose,
+}: {
+  overlay: Extract<Overlay, { kind: "fields" }>;
+  onClose: () => void;
+}) {
+  const { prompt, done } = overlay;
+  const [values, setValues] = useState(() => prompt.fields.map((field) => field.value ?? ""));
+  const [problem, setProblem] = useState<{ field: number; message: string } | null>(null);
+  const cancel = () => (onClose(), done(null));
+  const submit = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    const found = prompt.validate(values);
+    if (found) return setProblem(found);
+    onClose();
+    done(values);
+  };
+  return (
+    <Modal title={prompt.title} onClose={cancel}>
+      <form onSubmit={submit} className="tracecards-web-fields">
+        {prompt.fields.map((field, index) => (
+          <label key={index} className="tracecards-web-field">
+            {field.label ? <span>{field.label}</span> : null}
+            <input
+              type="text"
+              value={values[index]}
+              placeholder={field.placeholder}
+              aria-invalid={problem?.field === index}
+              onChange={(event) => {
+                setValues(values.map((value, at) => (at === index ? event.target.value : value)));
+                setProblem(null);
+              }}
+            />
+            {problem?.field === index ? (
+              <span className="tracecards-web-field-error">{problem.message}</span>
+            ) : null}
+          </label>
+        ))}
+        <div className="modal-button-container">
+          <button type="submit" className="mod-cta">
+            {prompt.cta}
+          </button>
+          <button type="button" onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** A searchable list, like Obsidian's suggest modals. */
+function Suggest<T>({
+  placeholder,
+  items,
+  label,
+  icon,
+  onPick,
+}: {
+  placeholder: string;
+  items: (query: string) => T[];
+  label: (item: T) => string;
+  icon?: (item: T) => string;
+  onPick: (item: T | null) => void;
+}) {
+  const host = useHost();
+  const [query, setQuery] = useState("");
+  const [at, setAt] = useState(0);
+  const shown = useMemo(() => items(query), [items, query]);
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown") setAt((at + 1) % Math.max(1, shown.length));
+    else if (event.key === "ArrowUp") setAt((at - 1 + shown.length) % Math.max(1, shown.length));
+    else if (event.key === "Enter" && shown[at] !== undefined) onPick(shown[at]);
+    else return;
+    event.preventDefault();
+  };
+  return (
+    <Modal className="tracecards-web-suggest" onClose={() => onPick(null)}>
+      <input
+        className="prompt-input"
+        autoFocus
+        placeholder={placeholder}
+        value={query}
+        onChange={(event) => (setQuery(event.target.value), setAt(0))}
+        onKeyDown={onKeyDown}
+      />
+      <div className="prompt-results">
+        {shown.map((item, index) => (
+          <div
+            key={label(item)}
+            className={`suggestion-item${index === at ? " is-selected" : ""}`}
+            onMouseEnter={() => setAt(index)}
+            onClick={() => onPick(item)}
+          >
+            {icon ? (
+              <span
+                className="suggestion-icon"
+                ref={(element) => {
+                  if (element) host.setIcon(element, icon(item));
+                }}
+              />
+            ) : null}
+            {label(item)}
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+function DeckPicker({
+  decks,
+  onPick,
+}: {
+  decks: readonly Deck[];
+  onPick: (deck: Deck | "new" | null) => void;
+}) {
+  type Choice = Deck | "new";
+  const items = (query: string): Choice[] => [
+    ...decks.filter((deck) => deck.name.toLowerCase().includes(query.toLowerCase())),
+    "new",
+  ];
+  return (
+    <Suggest<Choice>
+      placeholder="Find a deck to put here"
+      items={items}
+      label={(item) => (item === "new" ? "New deck…" : `${item.name} (${item.cards.length})`)}
+      icon={(item) => (item === "new" ? "plus" : (item.icon ?? "layers"))}
+      onPick={onPick}
+    />
+  );
+}
+
+/** Every Lucide icon, by the kebab-case name the vault stores. */
+const ICON_NAMES = Object.keys(icons).map((name) =>
+  name
+    .replace(/[A-Z]/g, (letter, at: number) => (at ? "-" : "") + letter.toLowerCase())
+    .replace(/([a-z])(\d)/g, "$1-$2"),
+);
+
+function IconPicker({ onPick }: { onPick: (icon: string | null) => void }) {
+  const items = (query: string) =>
+    ICON_NAMES.filter((name) =>
+      name.includes(query.toLowerCase().trim().replace(/\s+/g, "-")),
+    ).slice(0, 60);
+  return (
+    <Suggest<string>
+      placeholder="Find an icon"
+      items={items}
+      label={(name) => name}
+      icon={(name) => name}
+      onPick={onPick}
+    />
+  );
+}
+
+/** A phone's width, where the card form writes the title and description on the card. */
+const PHONE = "(max-width: 600px)";
+
+function CardFormDialog({
+  overlay,
+  onClose,
+  host,
+}: {
+  overlay: Extract<Overlay, { kind: "cardForm" }>;
+  onClose: () => void;
+  host: WebHost;
+}) {
+  const dirty = useRef(false);
+  const finish = () => (onClose(), overlay.done());
+  const tryClose = async () => {
+    if (!dirty.current || (await host.confirm(DISCARD_CHANGES))) finish();
+  };
+  return (
+    <Modal className="tracecards-card-form-modal" onClose={() => void tryClose()}>
+      <CardForm
+        request={overlay.form}
+        onDirtyChange={(value) => {
+          dirty.current = value;
+        }}
+        onSaved={finish}
+        // On a phone the title and description are written on the card, with no separate fields.
+        textOnCard={matchMedia(PHONE).matches}
+      />
+    </Modal>
+  );
+}
+
+function CardDialog({
+  overlay,
+  onClose,
+  host,
+  vault,
+}: { overlay: Extract<Overlay, { kind: "card" }> } & OverlaysProps & { onClose: () => void }) {
+  // The note: a plain text box for the card's markdown, saved as it's typed.
+  const note = useMemo(() => {
+    const path = overlay.path.getSnapshot();
+    const card = vault.decks.flatMap((deck) => deck.cards).find((one) => one.path === path);
+    const element = document.createElement("div");
+    element.className = "tracecards-web-note";
+    const text = document.createElement("textarea");
+    text.placeholder = "Your note: why it matters, where you'd use it…";
+    text.value = card ? vault.body(card) : "";
+    let timer = 0;
+    text.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const now = vault.decks
+          .flatMap((deck) => deck.cards)
+          .find((one) => one.path === overlay.path.getSnapshot());
+        if (now) void host.writeBody(now, text.value);
+      }, 400);
+    });
+    element.append(text);
+    return element;
+  }, [overlay, vault, host]);
+  // A card renamed or moved while it's open stays open: it's followed by its id.
+  useEffect(() => {
+    const cards = () => vault.decks.flatMap((deck) => deck.cards);
+    const id = cards().find((one) => one.path === overlay.path.getSnapshot())?.id;
+    return vault.subscribe(() => {
+      const path = overlay.path.getSnapshot();
+      if (path !== null && vault.byPath.has(path)) return;
+      overlay.path.set((id && cards().find((one) => one.id === id)?.path) || null);
+    });
+  }, [overlay, vault]);
+  return (
+    <Modal className="tracecards-card-modal" onClose={onClose}>
+      <CardScreen store={vault} path={overlay.path} note={note} onClose={onClose} />
+    </Modal>
+  );
+}

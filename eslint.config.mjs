@@ -58,6 +58,8 @@ export default defineConfig([
     rules: {
       "obsidianmd/platform": "off",
       "obsidianmd/prefer-window-timers": "off",
+      "obsidianmd/prefer-active-doc": "off",
+      "obsidianmd/prefer-create-el": "off",
       "no-restricted-globals": "off",
     },
   },

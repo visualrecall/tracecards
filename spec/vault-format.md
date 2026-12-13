@@ -162,6 +162,31 @@ Images live in `attachments/` at the vault root. This holds even when the vault 
 
 Wikilinks to them are resolved the way Obsidian resolves them: a bare file name (`[[jtbd-cover.webp]]`) matches the file with that name anywhere in the vault, and a path (`[[attachments/jtbd-cover.webp]]`) is used when the name alone is ambiguous.
 
+## Links outside the vault
+
+A card can link to things outside the vault: a wikilink to a note elsewhere in the surrounding Obsidian vault, a cover image kept outside the vault, or a web link, for example to a page in a team wiki. Only what's inside the vault is sure to work everywhere; what's outside works where the app can reach it.
+
+- **Implementations never change or remove a link they can't resolve.** When they write the card for another reason, the link stays exactly as it was, so a card edited on a phone still has its link when it's opened in Obsidian again.
+- **What can't be resolved shows as unavailable, not as an error:** a wikilink as plain text, a cover that can't be found as a card without a cover.
+- **Wikilinks are resolved inside the vault.** Inside an Obsidian vault, Obsidian resolves them across the whole vault, so a name that matches both a card and a note outside the vault can lead to different places in Obsidian and in other apps. Giving them different names avoids it.
+- **Web links** (`http:` and `https:`) open in the browser, or in the app they belong to when the implementation runs inside it.
+
+## Sharing a deck
+
+Exporting a deck makes a small vault of its own, as a folder or a zip archive of one:
+
+- the deck's folder, with its `_deck.md` and every card, sub-folders included, all copied unchanged;
+- `attachments/`, with each image inside the vault that those cards or the `_deck.md` link to, and nothing else. An image used by two decks goes into the export of each.
+
+Images outside the vault aren't included. Links to cards in other decks stay as they are and show as unavailable where the deck is imported (see [Links outside the vault](#links-outside-the-vault)).
+
+Importing a shared deck adds its folder at the vault root, with ` 2`, ` 3` and so on added to the folder name when a deck of that name exists, ignoring letter case. Each image goes into `attachments/`:
+
+- When a file of that name, ignoring letter case, is already in the vault with the same content, the image isn't copied, and the cards link to the file that's there.
+- When the name is taken by a different file, ` 1`, ` 2` and so on are added to the image's name, as for [new covers](#setting-a-cover), and the links to it in the imported cards are changed to match. The imported cards are new files, so this rewrites nothing the user already had.
+
+Imported cards keep their `id`. Importing the same deck twice gives cards with the same `id`, which [Ids](#ids) already handles.
+
 ## Writing rules
 
 - Write as little as possible, because every write is a chance for a sync conflict. Only write a file when the user changes that card, change one file per action, and never rewrite files in bulk (for example, to fill in missing fields). Setting a cover is the exception: it writes the image, then the card, and may move the old image to the trash.

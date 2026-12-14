@@ -141,6 +141,17 @@
   text-align: center;
 }
 
+.tracecards-adding {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tracecards-grid-message-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--size-4-2);
+}
+
 /*
  * Grid view: the deck's cards in rows that scroll, with no pad. Cards are the size the pad view
  * gives them, as many to a row as fit.

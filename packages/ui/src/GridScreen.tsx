@@ -98,6 +98,17 @@ export function GridScreen({
   const focusAfterSwitch = useRef<Mode>(null);
   const [pager] = useState(() => new WheelPager());
   const [padDrop, setPadDrop] = useState<PadDrop | null>(null);
+  // While the sample deck is added: its deck comes before its cards, so until they're in, the
+  // screen says it's adding them rather than that the deck is empty.
+  const [addingSample, setAddingSample] = useState(false);
+  const adding = (
+    <div className="tracecards-grid-message">
+      <p className="tracecards-message tracecards-adding">
+        Adding the sample deck…
+        <span className="tracecards-spinner" aria-hidden="true" />
+      </p>
+    </div>
+  );
 
   const decks = vault?.decks ?? [];
   const deck = shownDeck(decks, selected);
@@ -139,20 +150,59 @@ export function GridScreen({
       const name = await newDeck(host, decks);
       if (name) onDeckChange(name);
     };
+    const addSample = async () => {
+      setAddingSample(true);
+      try {
+        const name = await host.addSampleDeck?.();
+        if (name) onDeckChange(name);
+      } finally {
+        setAddingSample(false);
+      }
+    };
+    const actions = !host.readOnly && (
+      <>
+        <button type="button" className="mod-cta" onClick={() => void create()}>
+          New deck
+        </button>
+        {host.addSampleDeck && (
+          <button type="button" onClick={() => void addSample()}>
+            Add a sample deck
+          </button>
+        )}
+      </>
+    );
+    // Hosts without a folder, such as web apps, keep decks somewhere a folder name doesn't
+    // describe.
+    const text = folder
+      ? `No decks yet. Each folder inside “${folder}” is a deck.`
+      : "No decks yet.";
+    if (phone || layout !== "pad") return <Message action={actions}>{text}</Message>;
+    // The pad shows from the start, as it does for a deck with no cards, and its empty slots
+    // make decks too.
     return (
-      <Message
-        action={
-          !host.readOnly && (
-            <button type="button" className="mod-cta" onClick={() => void create()}>
-              New deck
-            </button>
-          )
-        }
-      >
-        {/* Hosts without a folder, such as web apps, keep decks somewhere a folder name doesn't
-            describe. */}
-        {folder ? `No decks yet. Each folder inside “${folder}” is a deck.` : "No decks yet."}
-      </Message>
+      <div ref={screen} className="tracecards-grid-screen" tabIndex={-1}>
+        <div className={titleSlot ? "tracecards-grid" : "tracecards-grid has-title-bar"}>
+          {!titleSlot && <div className="tracecards-title-bar" />}
+          <DeckPad
+            decks={decks}
+            selected=""
+            onSelect={onDeckChange}
+            page={0}
+            pages={1}
+            onPageChange={() => undefined}
+            cardDrop={null}
+            deckDrop={deckDrop}
+          />
+          {addingSample ? (
+            adding
+          ) : (
+            <div className="tracecards-grid-message">
+              <p className="tracecards-message">{text}</p>
+              {actions && <div className="tracecards-grid-message-actions">{actions}</div>}
+            </div>
+          )}
+        </div>
+      </div>
     );
   }
 
@@ -269,7 +319,9 @@ export function GridScreen({
 
   const titleBar = !titleSlot && <div className="tracecards-title-bar">{title}</div>;
   const cards =
-    deck.cards.length === 0 ? (
+    deck.cards.length === 0 && addingSample ? (
+      adding
+    ) : deck.cards.length === 0 ? (
       <div className="tracecards-grid-message">
         <p className="tracecards-message">This deck has no cards yet.</p>
         {!host.readOnly && (

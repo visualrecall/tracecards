@@ -75,6 +75,11 @@ export interface Host {
    */
   readOnly?: boolean;
   /**
+   * Adds a deck of example cards, offered beside "New deck" while there are no decks. Resolves
+   * to its name, or null when it wasn't added. Left out, there's no sample deck to offer.
+   */
+  addSampleDeck?: () => Promise<string | null>;
+  /**
    * Whether a cover can come from an image search or be generated; left out, it can. Where it
    * can't, such as a page that may reach no other sites, the card form has no Image and Generate
    * tabs, and a cover is a picture chosen, dropped or pasted.

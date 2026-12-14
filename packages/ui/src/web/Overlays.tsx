@@ -479,7 +479,20 @@ export function CardView({
       path.set((id && cards().find((one) => one.id === id)?.path) || null);
     });
   }, [path, vault]);
-  return <CardScreen store={vault} path={path} note={note.element} onClose={onClose} />;
+  // The cursor goes in the note as the card opens, so it can be typed in straight away. Not on
+  // touch screens, where that would bring up the keyboard over the card: a tap in the note does.
+  useEffect(() => {
+    if (!matchMedia("(pointer: coarse)").matches) note.focus?.();
+  }, [note]);
+  return (
+    <CardScreen
+      store={vault}
+      path={path}
+      note={note.element}
+      focusNote={note.focus}
+      onClose={onClose}
+    />
+  );
 }
 
 /** The open card's note as plain text, for someone who may only look at the cards: there's no
@@ -497,7 +510,7 @@ function noteText(_host: WebHost, vault: FileVault, path: () => string | null) {
     text.classList.toggle("is-empty", body.trim() === "");
   };
   follow();
-  return { element, follow };
+  return { element, follow, focus: undefined };
 }
 
 /** The open card's note box. `follow` takes in changes to the note made elsewhere: straight away
@@ -605,7 +618,7 @@ function noteBox(host: WebHost, vault: FileVault, path: () => string | null) {
       Math.min(selectionEnd, latest.length),
     );
   };
-  return { element, follow };
+  return { element, follow, focus: () => text.focus({ preventScroll: true }) };
 }
 
 /** Whether a store refused a change because the file was changed elsewhere (`FileStore`). */

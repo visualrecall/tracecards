@@ -96,7 +96,7 @@ export function DeckPad({
   const shown = dragged && landing !== null ? placeInSlot(slots, dragged, landing) : slots;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = reorderMove(event.nativeEvent);
+    const step = host.readOnly ? null : reorderMove(event.nativeEvent);
     if (!step) return;
     event.preventDefault();
     const index = slots.findIndex((deck) => deck?.name === selected);
@@ -221,12 +221,16 @@ interface EmptySlotProps {
  * onto it. Its id has a `:`, which deck names can't, so it's never a deck's.
  */
 function EmptySlot({ index, label, incoming, deckTarget, onFill }: EmptySlotProps) {
+  const { readOnly } = useHost();
   const { ref } = useSortable({
     id: `empty:${index}`,
     index,
     transition: SORT_TRANSITION,
-    disabled: { draggable: true },
+    disabled: readOnly || { draggable: true },
   });
+  // Nothing to fill it with for someone who may only look: an empty place on the pad.
+  if (readOnly)
+    return <span ref={ref} className="tracecards-deck-tile is-empty is-read-only" aria-hidden />;
   return (
     <button
       ref={ref}
@@ -286,7 +290,13 @@ function DeckTile({
   landed,
   onLanded,
 }: DeckTileProps) {
-  const { ref, isDragging } = useSortable({ id: deck.name, index, transition: SORT_TRANSITION });
+  const { readOnly } = useHost();
+  const { ref, isDragging } = useSortable({
+    id: deck.name,
+    index,
+    transition: SORT_TRANSITION,
+    disabled: readOnly,
+  });
   const { name } = deck;
 
   const onAnimationEnd = (event: AnimationEvent) => {

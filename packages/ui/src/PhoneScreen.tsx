@@ -176,9 +176,11 @@ function CardRow({
         {cards.length === 0 ? (
           <div className="tracecards-phone-empty">
             <p className="tracecards-message">This deck has no cards yet.</p>
-            <button type="button" className="mod-cta" onClick={onNewCard}>
-              New card
-            </button>
+            {!host.readOnly && (
+              <button type="button" className="mod-cta" onClick={onNewCard}>
+                New card
+              </button>
+            )}
           </div>
         ) : (
           // Obsidian opens its sidebars with a sideways swipe, which the row keeps for itself.
@@ -327,9 +329,11 @@ function DeckCards({
       {deck.cards.length === 0 ? (
         <div className="tracecards-phone-empty">
           <p className="tracecards-message">This deck has no cards yet.</p>
-          <button type="button" className="mod-cta" onClick={onNewCard}>
-            New card
-          </button>
+          {!host.readOnly && (
+            <button type="button" className="mod-cta" onClick={onNewCard}>
+              New card
+            </button>
+          )}
         </div>
       ) : (
         <ul ref={list} className="tracecards-phone-rows" aria-label={deck.name}>

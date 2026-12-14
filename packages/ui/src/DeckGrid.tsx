@@ -226,12 +226,15 @@ export function DeckGrid({
     }
     // As "Delete…" in its menu. A Mac's delete key is Backspace.
     const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
-    if ((key === "Delete" || key === "Backspace") && !(altKey || ctrlKey || metaKey || shiftKey)) {
+    if (
+      (key === "Delete" || key === "Backspace") &&
+      !(altKey || ctrlKey || metaKey || shiftKey || host.readOnly)
+    ) {
       event.preventDefault();
       void deleteCard(host, current, leave(current));
       return;
     }
-    const reorderStep = reorderMove(event.nativeEvent);
+    const reorderStep = host.readOnly ? null : reorderMove(event.nativeEvent);
     const step = reorderStep ?? cardMove(event.nativeEvent);
     if (!step) return;
     event.preventDefault();
@@ -536,7 +539,13 @@ const CardItem = memo(function CardItem({
   onMenu,
   onPopped,
 }: CardItemProps) {
-  const { ref } = useSortable({ id: card.path, index, transition: SORT_TRANSITION });
+  const { readOnly } = useHost();
+  const { ref } = useSortable({
+    id: card.path,
+    index,
+    transition: SORT_TRANSITION,
+    disabled: readOnly,
+  });
   const { path } = card;
   const itemRef = useCallback(
     (element: HTMLLIElement | null) => {

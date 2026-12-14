@@ -131,7 +131,7 @@ function DeckList({ decks, selected, onSelect, cardDrop, onDeckDropChange }: Dec
       move && move !== "left" && move !== "right"
         ? rowMoveTarget(index, shown.length, 1, move)
         : null;
-    const reorderTarget = target(reorderMove(event.nativeEvent));
+    const reorderTarget = host.readOnly ? null : target(reorderMove(event.nativeEvent));
     if (reorderTarget !== null) {
       event.preventDefault();
       refocus.current = true;
@@ -319,14 +319,16 @@ function DeckList({ decks, selected, onSelect, cardDrop, onDeckDropChange }: Dec
     <div ref={root} className="tracecards-deck-list">
       <div className="tracecards-deck-list-header">
         <span className="tracecards-deck-list-title">Decks</span>
-        <button
-          type="button"
-          className="clickable-icon"
-          aria-label="New deck"
-          onClick={() => void create()}
-        >
-          <Icon name={ICONS.add} />
-        </button>
+        {!host.readOnly && (
+          <button
+            type="button"
+            className="clickable-icon"
+            aria-label="New deck"
+            onClick={() => void create()}
+          >
+            <Icon name={ICONS.add} />
+          </button>
+        )}
       </div>
       <DragDropProvider
         sensors={SENSORS}
@@ -411,7 +413,13 @@ function DeckRow({
   onSelect,
   onMenu,
 }: DeckRowProps) {
-  const { ref, isDragging } = useSortable({ id: deck.name, index, transition: SORT_TRANSITION });
+  const { readOnly } = useHost();
+  const { ref, isDragging } = useSortable({
+    id: deck.name,
+    index,
+    transition: SORT_TRANSITION,
+    disabled: readOnly,
+  });
   const onAnimationEnd = (event: AnimationEvent) => {
     if (event.target === event.currentTarget) onReturned();
   };

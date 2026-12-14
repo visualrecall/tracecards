@@ -65,10 +65,12 @@ export function Search({
         kind: "card" as const,
         ...result,
       }));
-      return onNewCard && !typed ? [{ kind: "new" }, ...recentCards] : recentCards;
+      return onNewCard && !host.readOnly && !typed
+        ? [{ kind: "new" }, ...recentCards]
+        : recentCards;
     }
     return searchCards(decks, trimmed).map((result) => ({ kind: "card", ...result }));
-  }, [decks, recent, query, typed, onNewCard]);
+  }, [decks, recent, query, typed, onNewCard, host]);
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

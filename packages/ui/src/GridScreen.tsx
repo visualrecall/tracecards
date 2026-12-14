@@ -142,9 +142,11 @@ export function GridScreen({
     return (
       <Message
         action={
-          <button type="button" className="mod-cta" onClick={() => void create()}>
-            New deck
-          </button>
+          !host.readOnly && (
+            <button type="button" className="mod-cta" onClick={() => void create()}>
+              New deck
+            </button>
+          )
         }
       >
         {/* Hosts without a folder, such as web apps, keep decks somewhere a folder name doesn't
@@ -270,9 +272,11 @@ export function GridScreen({
     deck.cards.length === 0 ? (
       <div className="tracecards-grid-message">
         <p className="tracecards-message">This deck has no cards yet.</p>
-        <button type="button" className="mod-cta" onClick={onNewCard}>
-          New card
-        </button>
+        {!host.readOnly && (
+          <button type="button" className="mod-cta" onClick={onNewCard}>
+            New card
+          </button>
+        )}
       </div>
     ) : (
       <DeckGrid

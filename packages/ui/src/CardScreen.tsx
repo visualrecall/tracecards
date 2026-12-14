@@ -68,7 +68,8 @@ export function CardScreen({
 }: CardScreenProps) {
   const { vault } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const cardPath = useSyncExternalStore(path.subscribe, path.getSnapshot);
-  const { readOnly } = useHost();
+  const { readOnly, playsVideos = true } = useHost();
+  const tabs = playsVideos ? TABS : TABS.filter((one) => one !== "videos");
   const card = vault && cardPath !== null ? findCard(vault.decks, cardPath) : undefined;
   const title = useShownTitle(card?.title ?? "");
   const [tab, setTab] = useState<Tab>("note");
@@ -97,8 +98,8 @@ export function CardScreen({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    const step = event.key === "ArrowRight" ? 1 : TABS.length - 1;
-    const next = TABS[(TABS.indexOf(tab) + step) % TABS.length] ?? "note";
+    const step = event.key === "ArrowRight" ? 1 : tabs.length - 1;
+    const next = tabs[(tabs.indexOf(tab) + step) % tabs.length] ?? "note";
     setTab(next);
     event.currentTarget.ownerDocument.getElementById(`${id}-${next}`)?.focus();
   };
@@ -153,11 +154,11 @@ export function CardScreen({
       <div className="tracecards-card-screen-main">
         <div className="tracecards-tabs" role="tablist" onKeyDown={onKeyDown}>
           {tabButton("note", ICONS.note, "Note")}
-          {tabButton("videos", ICONS.video, <>Videos{tabCount(videos.length)}</>)}
+          {playsVideos && tabButton("videos", ICONS.video, <>Videos{tabCount(videos.length)}</>)}
           {tabButton(
             "bookmarks",
             ICONS.bookmarks,
-            <>Bookmarks{tabCount(card ? linkBookmarks(card).length : 0)}</>,
+            <>Bookmarks{tabCount(card ? linkBookmarks(card, playsVideos).length : 0)}</>,
           )}
         </div>
         <div

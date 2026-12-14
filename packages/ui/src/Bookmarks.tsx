@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { bookmarkMenu } from "./bookmarkActions";
+import { bookmarkMenu, copyLink } from "./bookmarkActions";
 import { useHost } from "./host";
 import { Icon } from "./Icon";
 import { ICONS } from "./icons";
@@ -39,6 +39,8 @@ function faviconUrl(host: string): string {
  */
 export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean }) {
   const host = useHost();
+  // Where videos don't play, they're links like any other, listed here.
+  const videosApart = host.playsVideos !== false;
   const { add, added, saving } = useAddBookmark(card);
   const [toVideos, setToVideos] = useState(0);
 
@@ -52,11 +54,11 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
     if (!add(input)) return false;
     const url = bookmarkUrl(input);
     // A new count each time, so the note stays its full time after another video.
-    if (url && videoId(url)) setToVideos((count) => count + 1);
+    if (videosApart && url && videoId(url)) setToVideos((count) => count + 1);
     return true;
   };
 
-  const bookmarks = linkBookmarks(card);
+  const bookmarks = linkBookmarks(card, videosApart);
   return (
     <>
       {!host.readOnly && <AddBookmark onAdd={onAdd} focus={!phone} />}
@@ -76,7 +78,7 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
           />
         ))}
         {saving
-          .filter((url) => !videoId(url))
+          .filter((url) => !videosApart || !videoId(url))
           .map((url) => (
             <BookmarkRow
               key={`saving-${url}`}
@@ -90,10 +92,13 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
   );
 }
 
-/** What the Bookmarks tab lists: the primary bookmark first, then the links in the file's order. */
-export function linkBookmarks(card: Card): Bookmark[] {
+/**
+ * What the Bookmarks tab lists: the primary bookmark first, then the links in the file's order.
+ * With `videosApart`, videos other than the primary one are left to the Videos tab.
+ */
+export function linkBookmarks(card: Card, videosApart = true): Bookmark[] {
   return card.bookmarks
-    .filter((bookmark) => bookmark.primary || !bookmark.videoId)
+    .filter((bookmark) => !videosApart || bookmark.primary || !bookmark.videoId)
     .sort((a, b) => Number(b.primary) - Number(a.primary));
 }
 
@@ -183,6 +188,11 @@ function BookmarkRow({ card, bookmark, state }: BookmarkRowProps) {
         target="_blank"
         rel="noopener noreferrer"
         title={bookmark.url}
+        onClick={(event) => {
+          if (!host.copiesLinks || !isWebUrl(bookmark.url)) return;
+          event.preventDefault();
+          void copyLink(host, bookmark.url);
+        }}
       >
         <BookmarkIcon bookmark={bookmark} />
         <span className="tracecards-bookmark-name">{bookmarkName(bookmark)}</span>

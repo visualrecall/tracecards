@@ -74,6 +74,16 @@ export interface Host {
    * view a shared space. The screens then show the cards without the means to change them.
    */
   readOnly?: boolean;
+  /**
+   * Whether videos play in the app; left out, they do. Where they can't, such as a page that may
+   * not show other sites, the card has no Videos tab and its videos are among its other links.
+   */
+  playsVideos?: boolean;
+  /**
+   * Whether clicking a card's link copies it instead of opening it, as where opening one means
+   * going through a warning about leaving for another site. Left out, links open.
+   */
+  copiesLinks?: boolean;
 
   // Changes to the vault. Each tells the user when it fails and resolves to whether it worked,
   // once the screens can show the change, so they needn't wait for it themselves.

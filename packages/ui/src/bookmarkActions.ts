@@ -113,7 +113,7 @@ async function editBookmark(host: Host, card: Card, bookmark: Bookmark): Promise
   await host.editBookmark(card, bookmark.url, { url, title: newTitle });
 }
 
-async function copyLink(host: Host, url: string): Promise<void> {
+export async function copyLink(host: Host, url: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(url);
     host.notify("Link copied");

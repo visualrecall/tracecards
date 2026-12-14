@@ -13,6 +13,11 @@ export interface VaultFile {
   blob?: Blob | undefined;
 }
 
+/**
+ * A store that keeps files elsewhere, such as on a server, may refuse a write because the file was
+ * changed there since it was read. It then rejects with an error whose `changedElsewhere` is true,
+ * and sends the latest files to its watchers, so the screens can show them instead of an error.
+ */
 export interface FileStore {
   /**
    * Calls `listener` with every file now and whenever any changes, and `failed` if the files can't

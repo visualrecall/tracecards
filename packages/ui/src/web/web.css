@@ -239,6 +239,7 @@
 .tracecards-web-note {
   height: 100%;
   display: flex;
+  flex-direction: column;
 }
 
 /* No frame or focus ring: the note is the page's text, as in Obsidian's editor. */
@@ -251,6 +252,42 @@
   background: transparent !important;
   border: 0 !important;
   line-height: 1.6;
+}
+
+/* The person's unsaved text, kept beside a note that was changed elsewhere while they typed. */
+.tracecards-web-note-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  margin: var(--size-4-3) calc(var(--tracecards-face-space, 0px) + 6px) 0 6px;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-radius: var(--radius-m);
+  background: var(--background-modifier-hover);
+}
+
+.tracecards-web-note-conflict[hidden] {
+  display: none;
+}
+
+.tracecards-web-note-conflict > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.tracecards-web-note-conflict span {
+  flex: 1;
+  min-width: 12em;
+}
+
+.tracecards-web-note .tracecards-web-note-conflict textarea {
+  flex: none;
+  min-height: 0;
+  height: 7em;
+  margin: 0;
+  resize: vertical;
+  color: var(--text-muted);
 }
 
 .tracecards-web-fields {

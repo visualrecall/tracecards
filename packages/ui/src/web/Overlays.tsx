@@ -442,28 +442,13 @@ function CardDialog({
   host,
   vault,
 }: { overlay: Extract<Overlay, { kind: "card" }> } & OverlaysProps & { onClose: () => void }) {
-  // The note: a plain text box for the card's markdown, saved as it's typed.
-  const note = useMemo(() => {
-    const path = overlay.path.getSnapshot();
-    const card = vault.decks.flatMap((deck) => deck.cards).find((one) => one.path === path);
-    const element = document.createElement("div");
-    element.className = "tracecards-web-note";
-    const text = document.createElement("textarea");
-    text.placeholder = "Your note: why it matters, where you'd use it…";
-    text.value = card ? vault.body(card) : "";
-    let timer = 0;
-    text.addEventListener("input", () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        const now = vault.decks
-          .flatMap((deck) => deck.cards)
-          .find((one) => one.path === overlay.path.getSnapshot());
-        if (now) void host.writeBody(now, text.value);
-      }, 400);
-    });
-    element.append(text);
-    return element;
-  }, [overlay, vault, host]);
+  // The note: a plain text box for the card's markdown, saved as it's typed. It follows changes
+  // made elsewhere, and never saves over one: if both changed it, the person picks whose to keep.
+  const note = useMemo(
+    () => noteBox(host, vault, () => overlay.path.getSnapshot()),
+    [overlay, vault, host],
+  );
+  useEffect(() => vault.subscribe(note.follow), [vault, note]);
   // A card renamed or moved while it's open stays open: it's followed by its id.
   useEffect(() => {
     const cards = () => vault.decks.flatMap((deck) => deck.cards);
@@ -476,7 +461,124 @@ function CardDialog({
   }, [overlay, vault]);
   return (
     <Modal className="tracecards-card-modal" onClose={onClose}>
-      <CardScreen store={vault} path={overlay.path} note={note} onClose={onClose} />
+      <CardScreen store={vault} path={overlay.path} note={note.element} onClose={onClose} />
     </Modal>
+  );
+}
+
+/** The open card's note box. `follow` takes in changes to the note made elsewhere: straight away
+    if nothing typed is waiting to be saved. If something is, the latest note is shown and the
+    person's unsaved text is kept beside it to copy back, so neither is lost and nobody has to
+    choose between versions they can't see. */
+function noteBox(host: WebHost, vault: FileVault, path: () => string | null) {
+  const card = () => vault.decks.flatMap((deck) => deck.cards).find((one) => one.path === path());
+  const saved = () => {
+    const now = card();
+    return now ? vault.body(now) : null;
+  };
+  const element = document.createElement("div");
+  element.className = "tracecards-web-note";
+  const conflict = document.createElement("div");
+  conflict.className = "tracecards-web-note-conflict";
+  conflict.hidden = true;
+  const head = document.createElement("div");
+  const message = document.createElement("span");
+  message.textContent =
+    "This note was changed somewhere else, so the latest is shown. Your text wasn't saved:";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  const done = document.createElement("button");
+  done.type = "button";
+  done.textContent = "Done";
+  head.append(message, copy, done);
+  const yours = document.createElement("textarea");
+  yours.readOnly = true;
+  yours.setAttribute("aria-label", "Your text, not saved");
+  conflict.append(head, yours);
+  const text = document.createElement("textarea");
+  text.placeholder = "Your note: why it matters, where you'd use it…";
+  element.append(conflict, text);
+
+  /** The saved note the box's text builds on, and the text on its way to being saved. */
+  let base = saved() ?? "";
+  let sending: string | null = null;
+  let timer = 0;
+  text.value = base;
+
+  /** Shows the latest note, keeping the person's unsaved text beside it. */
+  const keepAside = (latest: string) => {
+    window.clearTimeout(timer);
+    timer = 0;
+    yours.value = text.value;
+    copy.textContent = "Copy";
+    conflict.hidden = false;
+    base = latest;
+    text.value = latest;
+  };
+
+  const save = async () => {
+    timer = 0;
+    const now = card();
+    if (!now) return;
+    const latest = vault.body(now);
+    if (latest !== base && latest !== text.value) return keepAside(latest);
+    const value = text.value;
+    sending = value;
+    try {
+      await host.writeBody(now, value);
+      base = value;
+    } catch (error) {
+      // Refused as changed elsewhere: the latest comes through `follow`, which keeps this aside.
+      if (!changedElsewhere(error))
+        host.notify(
+          `Couldn't save the note: ${error instanceof Error ? error.message : String(error)}`,
+        );
+    } finally {
+      sending = null;
+    }
+  };
+  text.addEventListener("input", () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => void save(), 400);
+  });
+  copy.addEventListener("click", () => {
+    navigator.clipboard.writeText(yours.value).then(
+      () => (copy.textContent = "Copied"),
+      // Where the page may not use the clipboard, the text is selected to copy by hand.
+      () => yours.select(),
+    );
+  });
+  done.addEventListener("click", () => {
+    conflict.hidden = true;
+    yours.value = "";
+  });
+
+  const follow = () => {
+    const latest = saved();
+    if (latest === null || latest === base) return;
+    // The person's own save coming back, or the same text saved elsewhere.
+    if (latest === sending || latest === text.value) {
+      base = latest;
+      return;
+    }
+    if (timer || sending !== null || text.value !== base) return keepAside(latest);
+    const { selectionStart, selectionEnd } = text;
+    base = latest;
+    text.value = latest;
+    text.setSelectionRange(
+      Math.min(selectionStart, latest.length),
+      Math.min(selectionEnd, latest.length),
+    );
+  };
+  return { element, follow };
+}
+
+/** Whether a store refused a change because the file was changed elsewhere (`FileStore`). */
+function changedElsewhere(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { changedElsewhere?: unknown }).changedElsewhere === true
   );
 }

@@ -58,6 +58,7 @@ const TAB_KEYS: Readonly<Record<string, FormTab>> = { t: "text", i: "pixabay", g
  */
 export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }: CardFormProps) {
   const host = useHost();
+  const findsPictures = host.findsPictures !== false;
   const { card, decks } = request;
   // A new card starts with the draft's text, as if it had been typed.
   const draft = card ? undefined : request.draft;
@@ -138,6 +139,7 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
 
   // Choosing a tab puts the keys in it: the title, Pixabay's search, or Generate's first Draw.
   const choose = (chosen: FormTab) => {
+    if (chosen !== "text" && !findsPictures) return;
     // With the text on the card, a picture's tab chosen again closes, leaving the card.
     if (textOnCard && chosen === tab) chosen = "text";
     if (chosen === "text") {
@@ -154,8 +156,12 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
     ...(textOnCard
       ? []
       : [{ value: "text" as const, icon: ICONS.formText, label: "Text", key: "T" }]),
-    { value: "pixabay", icon: ICONS.search, label: "Image", key: "I" },
-    { value: "generate", icon: ICONS.generate, label: "Generate", key: "G" },
+    ...(findsPictures
+      ? [
+          { value: "pixabay" as const, icon: ICONS.search, label: "Image", key: "I" },
+          { value: "generate" as const, icon: ICONS.generate, label: "Generate", key: "G" },
+        ]
+      : []),
   ];
   // The text on the card, and no picture's tab open: the first tab takes the keyboard's Tab.
   const noTab = !tabs.some((candidate) => candidate.value === tab);
@@ -254,25 +260,28 @@ export function CardForm({ request, onDirtyChange, onSaved, textOnCard = false }
       <div className="tracecards-card-form-body">
         <div className="tracecards-card-form-pane">
           <div className="tracecards-card-form-content">
-            <div className="tracecards-tabs" role="tablist" onKeyDown={onTabsKeyDown}>
-              {tabs.map(({ value, icon, label, key }) => (
-                <button
-                  key={value}
-                  id={`${id}-tab-${value}`}
-                  type="button"
-                  role="tab"
-                  className="tracecards-tab"
-                  aria-selected={tab === value}
-                  aria-controls={`${id}-panel`}
-                  tabIndex={tab === value || (noTab && value === tabs[0]?.value) ? 0 : -1}
-                  onClick={() => choose(value)}
-                >
-                  <Icon name={icon} />
-                  {label}
-                  {key && <span className="tracecards-shortcut">{host.modKey(key)}</span>}
-                </button>
-              ))}
-            </div>
+            {/* A single tab has nothing to switch to. */}
+            {tabs.length > 1 && (
+              <div className="tracecards-tabs" role="tablist" onKeyDown={onTabsKeyDown}>
+                {tabs.map(({ value, icon, label, key }) => (
+                  <button
+                    key={value}
+                    id={`${id}-tab-${value}`}
+                    type="button"
+                    role="tab"
+                    className="tracecards-tab"
+                    aria-selected={tab === value}
+                    aria-controls={`${id}-panel`}
+                    tabIndex={tab === value || (noTab && value === tabs[0]?.value) ? 0 : -1}
+                    onClick={() => choose(value)}
+                  >
+                    <Icon name={icon} />
+                    {label}
+                    {key && <span className="tracecards-shortcut">{host.modKey(key)}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
             <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${tab}`}>
               {tab === "text" && !textOnCard && (
                 <div ref={steps} className="tracecards-card-form-steps">

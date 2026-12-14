@@ -70,6 +70,8 @@ export interface WebHostOptions {
   recent?: RecentCards;
   /** Whether the person may only look at the cards (`Host.readOnly`). */
   readOnly?: boolean;
+  /** Whether a cover can be searched for or generated (`Host.findsPictures`); left out, it can. */
+  findsPictures?: boolean;
   /** Whether videos play in the page (`Host.playsVideos`); left out, they do. */
   playsVideos?: boolean;
   /** Whether clicking a card's link copies it (`Host.copiesLinks`). */
@@ -104,6 +106,7 @@ export class WebHost implements Host {
   readonly overlays = new ValueStore<readonly Overlay[]>([]);
   readonly toasts = new ValueStore<readonly Toast[]>([]);
   readonly readOnly: boolean;
+  readonly findsPictures: boolean;
   readonly playsVideos: boolean;
   readonly copiesLinks: boolean;
   private readonly elsewhere: Required<WebHostOptions>["elsewhere"];
@@ -113,6 +116,7 @@ export class WebHost implements Host {
     private readonly options: WebHostOptions = {},
   ) {
     this.readOnly = options.readOnly ?? false;
+    this.findsPictures = options.findsPictures ?? true;
     this.playsVideos = options.playsVideos ?? true;
     this.copiesLinks = options.copiesLinks ?? false;
     this.elsewhere = options.elsewhere ?? ELSEWHERE;

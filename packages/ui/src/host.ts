@@ -75,6 +75,12 @@ export interface Host {
    */
   readOnly?: boolean;
   /**
+   * Whether a cover can come from an image search or be generated; left out, it can. Where it
+   * can't, such as a page that may reach no other sites, the card form has no Image and Generate
+   * tabs, and a cover is a picture chosen, dropped or pasted.
+   */
+  findsPictures?: boolean;
+  /**
    * Whether videos play in the app; left out, they do. Where they can't, such as a page that may
    * not show other sites, the card has no Videos tab and its videos are among its other links.
    */

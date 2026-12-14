@@ -8,7 +8,14 @@ import {
   rankAtStart,
   validateTitle,
 } from "@tracecards/core";
-import type { CardEdit, CardFormDraft, Confirmation, Host, MenuEntry } from "./host";
+import {
+  type CardEdit,
+  type CardFormDraft,
+  type Confirmation,
+  type Host,
+  type MenuEntry,
+  viewOnlyMenu,
+} from "./host";
 import { ICONS } from "./icons";
 import { titleProblemMessage } from "./titles";
 import type { RankUpdate } from "./usePendingOrder";
@@ -77,7 +84,7 @@ export function cardMenu(
   onMoveToEnd?: () => void,
 ): MenuEntry[] {
   const current = cardDeckName(card.path);
-  return [
+  const entries: MenuEntry[] = [
     {
       title: "Move to end",
       icon: ICONS.moveToEnd,
@@ -106,6 +113,8 @@ export function cardMenu(
       onClick: () => void deleteCard(host, card, onLeave),
     },
   ];
+  // Every entry changes the card.
+  return host.readOnly ? viewOnlyMenu(entries) : entries;
 }
 
 /**

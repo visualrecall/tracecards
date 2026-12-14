@@ -1,5 +1,5 @@
 import { type Deck, PAD_SLOTS, validateTitle } from "@tracecards/core";
-import { type DeckUpdate, type Host, type MenuEntry, promptText } from "./host";
+import { type DeckUpdate, type Host, type MenuEntry, promptText, viewOnlyMenu } from "./host";
 import { ICONS } from "./icons";
 import { titleProblemMessage } from "./titles";
 import type { RankUpdate } from "./usePendingOrder";
@@ -101,8 +101,13 @@ export function deckMenu(
   deck: Deck,
   onDetached?: (next: Deck | undefined) => void,
 ): MenuEntry[] {
+  const print: MenuEntry = {
+    title: "Print…",
+    icon: ICONS.print,
+    onClick: () => host.showPrintDialog(deck),
+  };
   const onPad = padDecks(decks).includes(deck);
-  return [
+  const entries: MenuEntry[] = [
     onPad
       ? {
           title: "Detach from pad",
@@ -120,7 +125,7 @@ export function deckMenu(
       icon: ICONS.changeIcon,
       onClick: () => void changeDeckIcon(host, deck),
     },
-    { title: "Print…", icon: ICONS.print, onClick: () => host.showPrintDialog(deck) },
+    print,
     // A line apart from the rest, so Delete isn't hit by mistake next to Detach.
     "separator",
     {
@@ -130,6 +135,7 @@ export function deckMenu(
       onClick: () => void deleteDeck(host, deck),
     },
   ];
+  return host.readOnly ? viewOnlyMenu(entries, [print]) : entries;
 }
 
 /**

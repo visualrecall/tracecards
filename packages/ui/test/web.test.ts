@@ -2,6 +2,9 @@ import { parseFrontmatter, splitFrontmatter } from "@tracecards/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { FileStore, VaultFile } from "../src/web/files";
 import { bookmarkMenu } from "../src/bookmarkActions";
+import { cardMenu } from "../src/cardActions";
+import { deckMenu } from "../src/deckActions";
+import type { MenuEntry } from "../src/host";
 import { WebHost } from "../src/web/host";
 import { FileVault } from "../src/web/vault";
 
@@ -85,15 +88,22 @@ describe("WebHost", () => {
     host = new WebHost(vault);
   });
 
-  it("offers only to copy a bookmark's link to someone who may only look", () => {
+  it("greys out what changes a bookmark or a deck for someone who may only look", () => {
     const card = vault.decks[0]!.cards[0]!;
     const bookmark = { url: "https://example.com", primary: false };
-    const titles = (one: WebHost) =>
-      bookmarkMenu(one, card, bookmark).map((entry) =>
-        typeof entry === "object" && "title" in entry ? entry.title : "-",
+    const usable = (entries: MenuEntry[]) =>
+      entries.flatMap((entry) =>
+        typeof entry === "object" && "onClick" in entry && !entry.disabled ? [entry.title] : [],
       );
-    expect(titles(new WebHost(vault, { readOnly: true }))).toEqual(["Copy link"]);
-    expect(titles(host)).toContain("Delete");
+    const viewer = new WebHost(vault, { readOnly: true });
+    expect(usable(bookmarkMenu(viewer, card, bookmark))).toEqual(["Copy link"]);
+    expect(usable(deckMenu(viewer, vault.decks, vault.decks[0]!))).toEqual(["Print…"]);
+    expect(usable(cardMenu(viewer, vault.decks, card, () => undefined))).toEqual([]);
+    // The same entries as for someone who may change them.
+    expect(bookmarkMenu(viewer, card, bookmark).length).toBe(
+      bookmarkMenu(host, card, bookmark).length,
+    );
+    expect(usable(deckMenu(host, vault.decks, vault.decks[0]!))).toContain("Rename…");
   });
 
   it("builds the vault from the store's files", () => {

@@ -402,6 +402,12 @@
   background: var(--background-modifier-hover);
 }
 
+.menu-item.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: none;
+}
+
 .menu-item.is-warning {
   color: var(--tracecards-web-warning, var(--text-error));
 }

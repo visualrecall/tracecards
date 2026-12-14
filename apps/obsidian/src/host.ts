@@ -307,13 +307,14 @@ function addMenuEntries(menu: Menu, entries: readonly MenuEntry[]): void {
     } else if ("entries" in entry) {
       addSubmenu(menu, entry);
     } else {
-      const { title, icon, warning, checked, onClick } = entry;
+      const { title, icon, warning, checked, disabled, onClick } = entry;
       menu.addItem((item) => {
         item
           .setTitle(title)
           .setIcon(icon)
           .setWarning(warning ?? false)
           .setChecked(checked ?? null)
+          .setDisabled(disabled ?? false)
           .onClick(onClick);
         // Obsidian reddens a warning item only when it's pointed at.
         // `dom` isn't in the typings, but menu items have had it for years.

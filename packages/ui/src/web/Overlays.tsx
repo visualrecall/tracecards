@@ -175,7 +175,7 @@ function Menu({
         top: Math.max(8, Math.min(y, innerHeight - box.height - 8)),
       });
     }
-    menu.current?.querySelector<HTMLElement>(".menu-item")?.focus();
+    menu.current?.querySelector<HTMLElement>(".menu-item:not(.is-disabled)")?.focus();
     const away = (event: PointerEvent) => {
       if (!menu.current?.contains(event.target as Node)) onClose();
     };
@@ -183,7 +183,9 @@ function Menu({
     return () => removeEventListener("pointerdown", away, true);
   }, [x, y, onClose]);
   const onKeyDown = (event: React.KeyboardEvent) => {
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>(".menu-item") ?? [])];
+    const items = [
+      ...(menu.current?.querySelectorAll<HTMLElement>(".menu-item:not(.is-disabled)") ?? []),
+    ];
     const at = items.indexOf(document.activeElement as HTMLElement);
     if (event.key === "Escape") onClose();
     else if (event.key === "ArrowDown" || event.key === "j")
@@ -214,11 +216,13 @@ function Menu({
       return (
         <div
           key={`${depth}-${index}`}
-          className={`menu-item${entry.warning ? " is-warning" : ""}${entry.checked ? " mod-checked" : ""}`}
+          className={`menu-item${entry.warning ? " is-warning" : ""}${entry.checked ? " mod-checked" : ""}${entry.disabled ? " is-disabled" : ""}`}
           tabIndex={-1}
           role="menuitem"
-          onClick={() => (onClose(), entry.onClick())}
+          aria-disabled={entry.disabled || undefined}
+          onClick={() => !entry.disabled && (onClose(), entry.onClick())}
           onKeyDown={(event) =>
+            !entry.disabled &&
             (event.key === "Enter" || event.key === " ") &&
             (event.preventDefault(), onClose(), entry.onClick())
           }

@@ -6,7 +6,7 @@ import {
   sameBookmark,
   videoId,
 } from "@tracecards/core";
-import type { Host, MenuEntry } from "./host";
+import { type Host, type MenuEntry, viewOnlyMenu } from "./host";
 import { ICONS } from "./icons";
 
 // What the user can do with a card's bookmarks in its Bookmarks tab.
@@ -57,8 +57,7 @@ export function bookmarkMenu(host: Host, card: Card, bookmark: Bookmark): MenuEn
     icon: ICONS.copyLink,
     onClick: () => void copyLink(host, bookmark.url),
   };
-  if (host.readOnly) return [copy];
-  return [
+  const entries: MenuEntry[] = [
     copy,
     { title: "Edit…", icon: ICONS.edit, onClick: () => void editBookmark(host, card, bookmark) },
     bookmark.primary
@@ -81,6 +80,7 @@ export function bookmarkMenu(host: Host, card: Card, bookmark: Bookmark): MenuEn
       onClick: () => void host.removeBookmark(card, bookmark.url),
     },
   ];
+  return host.readOnly ? viewOnlyMenu(entries, [copy]) : entries;
 }
 
 /** Asks for the bookmark's new title and URL. An empty title goes back to the URL's name. */

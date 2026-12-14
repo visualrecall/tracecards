@@ -127,7 +127,23 @@ export interface MenuItem {
   warning?: boolean;
   /** Shows a check mark, as on the current choice among several. */
   checked?: boolean;
+  /** Greys the item out, so it can't be chosen, as for someone who may only look (`readOnly`). */
+  disabled?: boolean;
   onClick: () => void;
+}
+
+/**
+ * The menu for someone who may only look at the cards: the same entries, so menus look the same
+ * to everyone, with those that change something greyed out. `keep` are the ones that don't.
+ */
+export function viewOnlyMenu(entries: MenuEntry[], keep: readonly MenuEntry[] = []): MenuEntry[] {
+  return entries.map((entry) =>
+    entry === "separator" || "heading" in entry || keep.includes(entry)
+      ? entry
+      : "entries" in entry
+        ? { ...entry, entries: viewOnlyMenu(entry.entries, keep) }
+        : { ...entry, disabled: true },
+  );
 }
 
 export interface TextPrompt {

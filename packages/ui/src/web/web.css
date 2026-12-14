@@ -242,13 +242,13 @@
   flex-direction: column;
 }
 
-/* No frame or focus ring: the note is the page's text, as in Obsidian's editor. */
-/* Its own font, colour and padding, as the card dialog's fields have, for a note shown outside the
-   dialog, filling a page. */
+/* No frame or focus ring: the note is the page's text, as in Obsidian's editor. Its own font and
+   colour, for a note shown outside the dialog, filling a page, and no padding, so the text starts
+   where Obsidian's does: 20px below the tabs, in line with them. */
 .tracecards-web-note textarea {
   font: inherit;
   color: var(--text-normal);
-  padding: 6px 10px;
+  padding: 0;
   flex: 1;
   outline: none !important;
   resize: none;
@@ -267,7 +267,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-normal);
-  padding: 6px 10px;
+  padding: 0;
   margin: var(--size-4-5) calc(var(--tracecards-face-space, 0px) + 6px) var(--size-4-5) 6px;
   line-height: 1.6;
   user-select: text;

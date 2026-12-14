@@ -38,6 +38,7 @@ function faviconUrl(host: string): string {
  * keyboard before a link is wanted.
  */
 export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean }) {
+  const host = useHost();
   const { add, added, saving } = useAddBookmark(card);
   const [toVideos, setToVideos] = useState(0);
 
@@ -58,7 +59,7 @@ export function Bookmarks({ card, phone = false }: { card: Card; phone?: boolean
   const bookmarks = linkBookmarks(card);
   return (
     <>
-      <AddBookmark onAdd={onAdd} focus={!phone} />
+      {!host.readOnly && <AddBookmark onAdd={onAdd} focus={!phone} />}
       {toVideos > 0 && (
         <p key={toVideos} className="tracecards-added-to-videos" role="status">
           <Icon name={ICONS.video} />

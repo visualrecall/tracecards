@@ -10,7 +10,9 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { Bookmarks, linkBookmarks } from "./Bookmarks";
+import { CardFace } from "./CardFace";
 import { EditableFace } from "./EditableFace";
+import { useHost } from "./host";
 import { Icon } from "./Icon";
 import { ICONS } from "./icons";
 import type { Store, VaultSnapshot } from "./store";
@@ -66,6 +68,7 @@ export function CardScreen({
 }: CardScreenProps) {
   const { vault } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const cardPath = useSyncExternalStore(path.subscribe, path.getSnapshot);
+  const { readOnly } = useHost();
   const card = vault && cardPath !== null ? findCard(vault.decks, cardPath) : undefined;
   const title = useShownTitle(card?.title ?? "");
   const [tab, setTab] = useState<Tab>("note");
@@ -218,6 +221,8 @@ export function CardScreen({
         >
           {playing && tab === "videos" ? (
             <UpNext videos={videos} playing={playing} onPlay={play} onStop={stop} />
+          ) : readOnly ? (
+            <CardFace card={card} />
           ) : (
             <EditableFace card={card} decks={vault?.decks ?? []} />
           )}

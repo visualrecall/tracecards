@@ -461,7 +461,10 @@ export function CardView({
   vault,
   onClose,
 }: OverlaysProps & { path: ValueStore<string | null>; onClose: () => void }) {
-  const note = useMemo(() => noteBox(host, vault, () => path.getSnapshot()), [path, vault, host]);
+  const note = useMemo(
+    () => (host.readOnly ? noteText : noteBox)(host, vault, () => path.getSnapshot()),
+    [path, vault, host],
+  );
   useEffect(() => vault.subscribe(note.follow), [vault, note]);
   useEffect(() => {
     const cards = () => vault.decks.flatMap((deck) => deck.cards);
@@ -473,6 +476,24 @@ export function CardView({
     });
   }, [path, vault]);
   return <CardScreen store={vault} path={path} note={note.element} onClose={onClose} />;
+}
+
+/** The open card's note as plain text, for someone who may only look at the cards: there's no
+    box to type in, and it follows changes made elsewhere. */
+function noteText(_host: WebHost, vault: FileVault, path: () => string | null) {
+  const element = document.createElement("div");
+  element.className = "tracecards-web-note is-read-only";
+  const text = document.createElement("div");
+  text.className = "tracecards-web-note-text";
+  element.append(text);
+  const follow = () => {
+    const card = vault.decks.flatMap((deck) => deck.cards).find((one) => one.path === path());
+    const body = card ? vault.body(card) : "";
+    text.textContent = body;
+    text.classList.toggle("is-empty", body.trim() === "");
+  };
+  follow();
+  return { element, follow };
 }
 
 /** The open card's note box. `follow` takes in changes to the note made elsewhere: straight away

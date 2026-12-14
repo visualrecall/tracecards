@@ -69,6 +69,11 @@ export interface Host {
   showSheet: (sheet: Sheet) => void;
   /** A key with Cmd or Ctrl, written as the app writes shortcuts, such as "⌘ K" on a Mac. */
   modKey: (key: string) => string;
+  /**
+   * Whether the person may only look at the cards, not change them, such as someone who can only
+   * view a shared space. The screens then show the cards without the means to change them.
+   */
+  readOnly?: boolean;
 
   // Changes to the vault. Each tells the user when it fails and resolves to whether it worked,
   // once the screens can show the change, so they needn't wait for it themselves.

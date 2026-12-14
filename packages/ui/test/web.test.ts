@@ -1,6 +1,7 @@
 import { parseFrontmatter, splitFrontmatter } from "@tracecards/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { FileStore, VaultFile } from "../src/web/files";
+import { bookmarkMenu } from "../src/bookmarkActions";
 import { WebHost } from "../src/web/host";
 import { FileVault } from "../src/web/vault";
 
@@ -82,6 +83,17 @@ describe("WebHost", () => {
     vault = new FileVault(files);
     await vault.start();
     host = new WebHost(vault);
+  });
+
+  it("offers only to copy a bookmark's link to someone who may only look", () => {
+    const card = vault.decks[0]!.cards[0]!;
+    const bookmark = { url: "https://example.com", primary: false };
+    const titles = (one: WebHost) =>
+      bookmarkMenu(one, card, bookmark).map((entry) =>
+        typeof entry === "object" && "title" in entry ? entry.title : "-",
+      );
+    expect(titles(new WebHost(vault, { readOnly: true }))).toEqual(["Copy link"]);
+    expect(titles(host)).toContain("Delete");
   });
 
   it("builds the vault from the store's files", () => {

@@ -68,6 +68,8 @@ export interface Toast {
 export interface WebHostOptions {
   /** Where opened cards are remembered, for search. */
   recent?: RecentCards;
+  /** Whether the person may only look at the cards (`Host.readOnly`). */
+  readOnly?: boolean;
   /** What people are told when they ask for something a web page leaves out. */
   elsewhere?: {
     /** Settings, which hold image search and generating covers. */
@@ -97,12 +99,14 @@ const OWN_ICONS: Record<string, string> = {
 export class WebHost implements Host {
   readonly overlays = new ValueStore<readonly Overlay[]>([]);
   readonly toasts = new ValueStore<readonly Toast[]>([]);
+  readonly readOnly: boolean;
   private readonly elsewhere: Required<WebHostOptions>["elsewhere"];
 
   constructor(
     protected readonly vault: FileVault,
     private readonly options: WebHostOptions = {},
   ) {
+    this.readOnly = options.readOnly ?? false;
     this.elsewhere = options.elsewhere ?? ELSEWHERE;
   }
 

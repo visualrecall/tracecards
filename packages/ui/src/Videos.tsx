@@ -51,7 +51,9 @@ export function VideoList({ card, phone, onPlay }: VideoListProps) {
   const videos = cardVideos(card).sort((a, b) => Number(b.primary) - Number(a.primary));
   return (
     <>
-      <AddBookmark onAdd={onAdd} focus={!phone} placeholder="Add a video…" label="Add a video" />
+      {!host.readOnly && (
+        <AddBookmark onAdd={onAdd} focus={!phone} placeholder="Add a video…" label="Add a video" />
+      )}
       <ul className="tracecards-videos">
         {videos.map((bookmark, index) => (
           <VideoTile

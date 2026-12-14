@@ -52,8 +52,14 @@ export async function saveBookmark(host: Host, card: Card, url: string): Promise
 
 /** The bookmark menu, with "Edit…". */
 export function bookmarkMenu(host: Host, card: Card, bookmark: Bookmark): MenuEntry[] {
+  const copy: MenuEntry = {
+    title: "Copy link",
+    icon: ICONS.copyLink,
+    onClick: () => void copyLink(host, bookmark.url),
+  };
+  if (host.readOnly) return [copy];
   return [
-    { title: "Copy link", icon: ICONS.copyLink, onClick: () => void copyLink(host, bookmark.url) },
+    copy,
     { title: "Edit…", icon: ICONS.edit, onClick: () => void editBookmark(host, card, bookmark) },
     bookmark.primary
       ? {

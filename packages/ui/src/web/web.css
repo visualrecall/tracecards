@@ -259,6 +259,25 @@
   line-height: 1.6;
 }
 
+/* The note as plain text, for someone who may only look at the cards: set out as the box above,
+   with nothing to type in. */
+.tracecards-web-note-text {
+  flex: 1;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-normal);
+  padding: 6px 10px;
+  margin: var(--size-4-5) calc(var(--tracecards-face-space, 0px) + 6px) var(--size-4-5) 6px;
+  line-height: 1.6;
+  user-select: text;
+}
+
+.tracecards-web-note-text.is-empty::before {
+  content: "No note yet.";
+  color: var(--text-faint);
+}
+
 /* The person's unsaved text, kept beside a note that was changed elsewhere while they typed. */
 .tracecards-web-note-conflict {
   display: flex;

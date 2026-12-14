@@ -11,7 +11,7 @@ export {
 } from "./cardSearch";
 export type { FileStore, VaultFile } from "./files";
 export { type Overlay, type Toast, WebHost, type WebHostOptions } from "./host";
-export { Modal, Overlays } from "./Overlays";
+export { CardView, Modal, Overlays } from "./Overlays";
 export { RecentCards } from "./recent";
 export { Search } from "./Search";
 export { FileVault, newId } from "./vault";

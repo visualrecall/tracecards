@@ -243,7 +243,12 @@
 }
 
 /* No frame or focus ring: the note is the page's text, as in Obsidian's editor. */
+/* Its own font, colour and padding, as the card dialog's fields have, for a note shown outside the
+   dialog, filling a page. */
 .tracecards-web-note textarea {
+  font: inherit;
+  color: var(--text-normal);
+  padding: 6px 10px;
   flex: 1;
   outline: none !important;
   resize: none;

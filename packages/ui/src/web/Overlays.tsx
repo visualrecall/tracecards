@@ -8,6 +8,7 @@ import { DISCARD_CHANGES } from "../cardActions";
 import { CardForm } from "../CardForm";
 import { CardScreen } from "../CardScreen";
 import { type MenuEntry, useHost } from "../host";
+import type { ValueStore } from "../store";
 import { ICONS } from "../icons";
 import type { Overlay, WebHost } from "./host";
 import type { FileVault } from "./vault";
@@ -442,28 +443,36 @@ function CardDialog({
   host,
   vault,
 }: { overlay: Extract<Overlay, { kind: "card" }> } & OverlaysProps & { onClose: () => void }) {
-  // The note: a plain text box for the card's markdown, saved as it's typed. It follows changes
-  // made elsewhere, and never saves over one: if both changed it, the person picks whose to keep.
-  const note = useMemo(
-    () => noteBox(host, vault, () => overlay.path.getSnapshot()),
-    [overlay, vault, host],
-  );
-  useEffect(() => vault.subscribe(note.follow), [vault, note]);
-  // A card renamed or moved while it's open stays open: it's followed by its id.
-  useEffect(() => {
-    const cards = () => vault.decks.flatMap((deck) => deck.cards);
-    const id = cards().find((one) => one.path === overlay.path.getSnapshot())?.id;
-    return vault.subscribe(() => {
-      const path = overlay.path.getSnapshot();
-      if (path !== null && vault.byPath.has(path)) return;
-      overlay.path.set((id && cards().find((one) => one.id === id)?.path) || null);
-    });
-  }, [overlay, vault]);
   return (
     <Modal className="tracecards-card-modal" onClose={onClose}>
-      <CardScreen store={vault} path={overlay.path} note={note.element} onClose={onClose} />
+      <CardView path={overlay.path} host={host} vault={vault} onClose={onClose} />
     </Modal>
   );
+}
+
+/** A card opened, with its note: in the card dialog, or filling a page of its own. The note is a
+    plain text box for the card's markdown, saved as it's typed. It follows changes made
+    elsewhere and never saves over one: if both changed it, the latest is shown and the person's
+    text is kept beside it to copy back. A card renamed or moved while it's open stays open, as
+    `path` follows it by its id; `path` turns null if the card is gone. */
+export function CardView({
+  path,
+  host,
+  vault,
+  onClose,
+}: OverlaysProps & { path: ValueStore<string | null>; onClose: () => void }) {
+  const note = useMemo(() => noteBox(host, vault, () => path.getSnapshot()), [path, vault, host]);
+  useEffect(() => vault.subscribe(note.follow), [vault, note]);
+  useEffect(() => {
+    const cards = () => vault.decks.flatMap((deck) => deck.cards);
+    const id = cards().find((one) => one.path === path.getSnapshot())?.id;
+    return vault.subscribe(() => {
+      const now = path.getSnapshot();
+      if (now !== null && vault.byPath.has(now)) return;
+      path.set((id && cards().find((one) => one.id === id)?.path) || null);
+    });
+  }, [path, vault]);
+  return <CardScreen store={vault} path={path} note={note.element} onClose={onClose} />;
 }
 
 /** The open card's note box. `follow` takes in changes to the note made elsewhere: straight away

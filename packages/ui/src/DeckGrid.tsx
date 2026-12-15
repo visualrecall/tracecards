@@ -438,7 +438,11 @@ export function DeckGrid({
       return;
     }
     setDropped(card.path);
-    void moveCard(host, card, target, leave(card)).then((moved) => {
+    // Dropped with the pointer, no card takes the focus in its place: it would show its frame.
+    // The screen keeps the focus, in deck mode, as after any click.
+    const toScreen = () =>
+      list.current?.closest<HTMLElement>(".tracecards-grid-screen")?.focus({ preventScroll: true });
+    void moveCard(host, card, target, toScreen).then((moved) => {
       if (!moved) setDropped(null);
     });
   };

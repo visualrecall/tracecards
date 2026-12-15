@@ -1,6 +1,6 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-teal.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-white.svg" />
     <img src="brand/wordmark-black.svg" alt="Tracecards" width="420" />
   </picture>
 </p>

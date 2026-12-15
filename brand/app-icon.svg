@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14.4" fill="#0b1b1d"/>
-  <g transform="translate(32 32) scale(0.72) translate(-32 -32)">
-  <g fill="none" stroke="#3df5d0" stroke-width="3" stroke-linejoin="round">
-    <path d="M25.5 12V11.5a4 4 0 0 1 4-4H48.5a4 4 0 0 1 4 4V40.5a4 4 0 0 1-4 4H47" stroke-opacity="0.4"/>
-    <path d="M18.5 18V17.5a4 4 0 0 1 4-4H41.5a4 4 0 0 1 4 4V46.5a4 4 0 0 1-4 4H40" stroke-opacity="0.7"/>
-    <rect x="11.5" y="19.5" width="27" height="37" rx="4"/>
-  </g>
+  <defs>
+    <linearGradient id="icon-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1cc4aa"/>
+      <stop offset="1" stop-color="#199a88"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.4" fill="url(#icon-bg)"/>
+  <g transform="translate(32 32) scale(0.78) translate(-32 -32)">
+    <mask id="icon-gap">
+      <rect width="64" height="64" fill="#fff"/>
+      <rect x="9" y="15" width="34" height="44" rx="8" fill="#000"/>
+    </mask>
+    <rect x="24" y="8" width="28" height="38" rx="5" fill="#0b1b1d" mask="url(#icon-gap)"/>
+    <rect x="12" y="18" width="28" height="38" rx="5" fill="#ffffff"/>
   </g>
 </svg>

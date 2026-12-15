@@ -1,26 +1,27 @@
 # Tracecards logo
 
-The Tracecards mark is three stacked card outlines. Open `index.html` in a browser to see
-every file at the sizes it's made for.
+The Tracecards mark is two cards, one in front of the other, with a gap cut round the front
+one. In colour it sits on a teal tile: the back card ink, the front card white. Open
+`index.html` in a browser to see every file at the sizes it's made for.
 
 ## Colours
 
 | Name | Hex | Use |
 | --- | --- | --- |
-| Teal | `#3DF5D0` | The mark on dark backgrounds, the app icon |
-| Ink | `#0B1B1D` | The app icon's background |
+| Teal | `#1CC4AA` to `#199A88` | The app icon's tile, top to bottom; the one-colour mark |
+| Ink | `#0B1B1D` | The app icon's back card, the wordmark's letters on light backgrounds |
 
 ## Files
 
-- `mark-teal.svg`, `mark-white.svg`, `mark-black.svg`: the mark for large sizes, with thin
-  lines and faded back cards.
-- `mark-small-teal.svg`, `mark-small-white.svg`, `mark-small-black.svg`: the mark for 32px
-  and under, with heavier lines and the cards further apart so they stay apart when small.
+- `mark-teal.svg`, `mark-white.svg`, `mark-black.svg`: the mark in one colour, the cards told
+  apart by the gap.
+- `mark-small-teal.svg`, `mark-small-white.svg`, `mark-small-black.svg`: the same mark, kept
+  for places that name the small files; the solid cards stay clear at 16px.
 - `app-icon.svg`: the app icon with rounded corners, for showing it on a page.
 - `app-icon-square.svg`: the app icon square and full bleed, for app stores and home
   screens, which round the corners themselves.
-- `wordmark-white.svg`, `wordmark-black.svg`, `wordmark-teal.svg`: the small mark beside
-  TRACECARDS. The letters are outlines of Orbitron, which is under the SIL Open Font
+- `wordmark-white.svg`, `wordmark-black.svg`, `wordmark-teal.svg`: the app icon beside
+  TRACECARDS, in white, ink or teal letters. The letters are outlines of Orbitron, which is under the SIL Open Font
   License, so the files don't need the font.
 - `png/`: `app-icon-1024.png` and `app-icon-512.png` for the app stores,
   `app-icon-180.png` for iOS home screens, `app-icon-192.png` for Android,

@@ -106,8 +106,17 @@ body.is-phone .tracecards-card-modal :is(.modal-header-button, .modal-close-butt
 }
 
 /* The modal gives the note its width, so a width that themes or snippets give notes in tabs, such
-   as a centred maximum, doesn't apply here. */
+   as a centred maximum, doesn't apply here. Some themes (Minimal) centre each line at a set width
+   and set the margins on the view itself, which would run the text under the face: the margins
+   are set again there, and lines fill the width between them. */
 .tracecards-card-modal .tracecards-note :is(.markdown-source-view, .markdown-preview-view) {
+  --file-margins: var(--size-4-5) calc(var(--tracecards-face-space) + var(--size-2-3))
+    var(--size-4-5) var(--size-2-3);
+  --line-width: 100%;
+  --max-width: 100%;
+  --content-margin: 0;
+  --content-margin-start: 0;
+  --content-line-width: 100%;
   max-width: none;
   margin: 0;
 }

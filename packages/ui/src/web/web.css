@@ -244,7 +244,17 @@
 
 /* No frame or focus ring: the note is the page's text, as in Obsidian's editor. Its own font and
    colour, for a note shown outside the dialog, filling a page, and no padding, so the text starts
-   where Obsidian's does: 20px below the tabs, in line with them. */
+   where Obsidian's does: 20px below the tabs, in line with them. Each rule starts with
+   `.tracecards-web-note`, to outweigh the styles CodeMirror puts in the page. */
+.tracecards-web-note .tracecards-note-editor {
+  flex: 1;
+  min-height: 240px;
+  margin: var(--size-4-5) calc(var(--tracecards-face-space, 0px) + 6px) var(--size-4-5) 6px;
+  color: var(--text-normal);
+  background: transparent;
+}
+
+/* A plain text box set out the same way, for hosts that write a note of their own in one. */
 .tracecards-web-note textarea {
   font: inherit;
   color: var(--text-normal);
@@ -259,23 +269,105 @@
   line-height: 1.6;
 }
 
-/* The note as plain text, for someone who may only look at the cards: set out as the box above,
-   with nothing to type in. */
-.tracecards-web-note-text {
-  flex: 1;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text-normal);
-  padding: 0;
-  margin: var(--size-4-5) calc(var(--tracecards-face-space, 0px) + 6px) var(--size-4-5) 6px;
+.tracecards-web-note .tracecards-note-editor.cm-focused {
+  outline: none;
+}
+
+.tracecards-web-note .tracecards-note-editor .cm-scroller {
+  font: inherit;
   line-height: 1.6;
+  overflow-y: auto;
+}
+
+.tracecards-web-note .tracecards-note-editor .cm-content {
+  padding: 0;
+  caret-color: var(--text-normal);
+}
+
+.tracecards-web-note .tracecards-note-editor .cm-line {
+  padding: 0;
+}
+
+.tracecards-web-note .tracecards-note-editor .cm-cursor {
+  border-left-color: var(--text-normal);
+}
+
+.tracecards-web-note .tracecards-note-editor .cm-placeholder {
+  color: var(--text-faint);
+}
+
+/* Read-only, for someone who may only look at the cards: the text can still be selected. */
+.tracecards-web-note.is-read-only .tracecards-note-editor .cm-content {
   user-select: text;
 }
 
-.tracecards-web-note-text.is-empty::before {
-  content: "No note yet.";
+/* Markdown as it reads: headings by size and weight, the markers (`#`, `**`, backticks) hidden
+   unless the cursor is in what they mark (noteEditor.ts). */
+.tracecards-md-h1 {
+  font-size: 1.8em;
+  font-weight: 700;
+}
+
+.tracecards-md-h2 {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+.tracecards-md-h3 {
+  font-size: 1.17em;
+  font-weight: 600;
+}
+
+.tracecards-md-h4 {
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.tracecards-md-h5 {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.tracecards-md-h6 {
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+.tracecards-md-strong {
+  font-weight: 700;
+}
+
+.tracecards-md-em {
+  font-style: italic;
+}
+
+.tracecards-md-strike {
+  text-decoration: line-through;
+}
+
+.tracecards-md-code {
+  font-family: var(--font-monospace, ui-monospace, monospace);
+  font-size: 0.9em;
+  background: var(--background-modifier-hover);
+  border-radius: 3px;
+}
+
+.tracecards-md-link,
+.tracecards-md-url {
+  color: var(--text-accent);
+}
+
+.tracecards-md-quote {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.tracecards-md-mark {
   color: var(--text-faint);
+}
+
+.tracecards-md-bullet {
+  color: var(--text-muted);
 }
 
 /* The person's unsaved text, kept beside a note that was changed elsewhere while they typed. */

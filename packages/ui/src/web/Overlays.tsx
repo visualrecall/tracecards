@@ -11,6 +11,7 @@ import { type MenuEntry, useHost } from "../host";
 import type { ValueStore } from "../store";
 import { ICONS } from "../icons";
 import type { Overlay, WebHost } from "./host";
+import { noteEditor } from "#note-editor";
 import type { FileVault } from "./vault";
 
 interface OverlaysProps {
@@ -454,8 +455,8 @@ function CardDialog({
   );
 }
 
-/** A card opened, with its note: in the card dialog, or filling a page of its own. The note is a
-    plain text box for the card's markdown, saved as it's typed. It follows changes made
+/** A card opened, with its note: in the card dialog, or filling a page of its own. The note is
+    the card's markdown, saved as it's typed. It follows changes made
     elsewhere and never saves over one: if both changed it, the latest is shown and the person's
     text is kept beside it to copy back. A card renamed or moved while it's open stays open, as
     `path` follows it by its id; `path` turns null if the card is gone. */
@@ -495,21 +496,21 @@ export function CardView({
   );
 }
 
-/** The open card's note as plain text, for someone who may only look at the cards: there's no
-    box to type in, and it follows changes made elsewhere. */
+/** The open card's note for someone who may only look at the cards, with
+    nothing to type in, and following changes made elsewhere. */
 function noteText(_host: WebHost, vault: FileVault, path: () => string | null) {
   const element = document.createElement("div");
   element.className = "tracecards-web-note is-read-only";
-  const text = document.createElement("div");
-  text.className = "tracecards-web-note-text";
-  element.append(text);
-  const follow = () => {
+  const body = () => {
     const card = vault.decks.flatMap((deck) => deck.cards).find((one) => one.path === path());
-    const body = card ? vault.body(card) : "";
-    text.textContent = body;
-    text.classList.toggle("is-empty", body.trim() === "");
+    return card ? vault.body(card) : "";
   };
-  follow();
+  const text = noteEditor({ text: body(), placeholder: "No note yet.", readOnly: true });
+  element.append(text.element);
+  const follow = () => {
+    const latest = body();
+    if (latest !== text.text()) text.setText(latest);
+  };
   return { element, follow, focus: undefined };
 }
 
@@ -543,34 +544,47 @@ function noteBox(host: WebHost, vault: FileVault, path: () => string | null) {
   yours.readOnly = true;
   yours.setAttribute("aria-label", "Your text, not saved");
   conflict.append(head, yours);
-  const text = document.createElement("textarea");
-  text.placeholder = "Your note: why it matters, where you'd use it…";
-  element.append(conflict, text);
 
   /** The saved note the box's text builds on, and the text on its way to being saved. */
   let base = saved() ?? "";
   let sending: string | null = null;
+  /** Whether more was typed while a save was on its way, to save once it's done. */
+  let again = false;
   let timer = 0;
-  text.value = base;
+  const text = noteEditor({
+    text: base,
+    onType: () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void save(), 400);
+    },
+  });
+  element.append(conflict, text.element);
 
   /** Shows the latest note, keeping the person's unsaved text beside it. */
   const keepAside = (latest: string) => {
     window.clearTimeout(timer);
     timer = 0;
-    yours.value = text.value;
+    again = false;
+    yours.value = text.text();
     copy.textContent = "Copy";
     conflict.hidden = false;
     base = latest;
-    text.value = latest;
+    text.setText(latest);
   };
 
   const save = async () => {
     timer = 0;
+    // One save at a time: a store that numbers versions (Confluence) refuses a second save made
+    // before the first comes back, as if the note had been changed elsewhere.
+    if (sending !== null) {
+      again = true;
+      return;
+    }
     const now = card();
     if (!now) return;
     const latest = vault.body(now);
-    if (latest !== base && latest !== text.value) return keepAside(latest);
-    const value = text.value;
+    if (latest !== base && latest !== text.text()) return keepAside(latest);
+    const value = text.text();
     sending = value;
     try {
       await host.writeBody(now, value);
@@ -583,12 +597,12 @@ function noteBox(host: WebHost, vault: FileVault, path: () => string | null) {
         );
     } finally {
       sending = null;
+      if (again) {
+        again = false;
+        if (!timer) void save();
+      }
     }
   };
-  text.addEventListener("input", () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => void save(), 400);
-  });
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(yours.value).then(
       () => (copy.textContent = "Copied"),
@@ -605,20 +619,15 @@ function noteBox(host: WebHost, vault: FileVault, path: () => string | null) {
     const latest = saved();
     if (latest === null || latest === base) return;
     // The person's own save coming back, or the same text saved elsewhere.
-    if (latest === sending || latest === text.value) {
+    if (latest === sending || latest === text.text()) {
       base = latest;
       return;
     }
-    if (timer || sending !== null || text.value !== base) return keepAside(latest);
-    const { selectionStart, selectionEnd } = text;
+    if (timer || sending !== null || text.text() !== base) return keepAside(latest);
     base = latest;
-    text.value = latest;
-    text.setSelectionRange(
-      Math.min(selectionStart, latest.length),
-      Math.min(selectionEnd, latest.length),
-    );
+    text.setText(latest);
   };
-  return { element, follow, focus: () => text.focus({ preventScroll: true }) };
+  return { element, follow, focus: () => text.focus() };
 }
 
 /** Whether a store refused a change because the file was changed elsewhere (`FileStore`). */

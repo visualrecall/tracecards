@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#note-editor": {
+      "tracecards-plain-notes": "./src/web/plainNoteEditor.ts",
+      "default": "./src/web/noteEditor.ts"
+    }
+  },
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
@@ -14,8 +20,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
     "@dnd-kit/dom": "^0.5.1",
     "@dnd-kit/react": "^0.5.1",
+    "@lezer/highlight": "^1.2.5",
     "@tracecards/core": "^0.0.0",
     "lucide": "^1.91.0",
     "react": "^19.3.1",

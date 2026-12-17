@@ -3816,11 +3816,11 @@ button.tracecards-print-change:hover {
 /*
  * Light themes. A card filled with the theme's secondary background, as in dark themes, is
  * almost the page's own colour in many light themes, so it blends in. There a card is the theme's
- * primary background with an edge of its own instead: a hairline in the theme's border colour. It
- * stays flat, as in dark themes, with a shadow only while dragged. That holds whatever the gap
- * between a theme's backgrounds, and wherever a card shows: the grid, the card screen and the
- * card form. The grid's page is a shade darker than the theme's background, mixed from its own
- * colours, so the cards sit on it as on a table. On the deck pad each deck is a small card the
+ * primary background with an edge of its own instead: a faint hairline and a soft shadow under
+ * its bottom edge, which would blend into the page otherwise; a deeper shadow while dragged. That holds whatever the gap between a theme's
+ * backgrounds, and wherever a card shows: the grid, the card screen and the card form. The grid's
+ * page is darker than the theme's background, mixed from its own colours, so the white cards
+ * stand out on it. On the deck pad each deck is a small card the
  * same way, the chosen one in a tint of the accent, and the empty places are dashed outlines,
  * with no panel behind them.
  */
@@ -3828,9 +3828,21 @@ button.tracecards-print-change:hover {
   background: var(--tracecards-light-page);
 }
 
+/* The card form's card, beside the fields, on the same grey as the opened card's. */
+.theme-light .tracecards-card-form-side {
+  background: var(--tracecards-light-page);
+}
+
+/* The opened card and the form's card stand still: their outline is enough, without the shadow. */
+.theme-light :is(.tracecards-card-screen, .tracecards-card-form-side) .tracecards-card-face {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-normal) 9%, transparent);
+}
+
 .theme-light {
-  --tracecards-light-page: color-mix(in srgb, var(--background-primary), var(--text-normal) 7%);
-  --tracecards-light-edge: 0 0 0 1px var(--background-modifier-border);
+  --tracecards-light-page: color-mix(in srgb, var(--background-primary), var(--text-normal) 8%);
+  --tracecards-light-edge:
+    0 0 0 1px color-mix(in srgb, var(--text-normal) 9%, transparent),
+    0 2px 4px -1px color-mix(in srgb, var(--text-normal) 12%, transparent);
 }
 
 .theme-light .tracecards-card-face {

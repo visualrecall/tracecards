@@ -57,6 +57,7 @@
 
 .tracecards-grid-screen {
   --tracecards-gap: 20px;
+  --tracecards-row-gap: var(--tracecards-gap);
   --tracecards-title-height: 30px;
   container: tracecards-grid / size;
   box-sizing: border-box;
@@ -75,7 +76,7 @@
      three gaps fit the width. */
   --tracecards-card-width: min(
     var(--tracecards-card-max-width),
-    (100cqh - var(--tracecards-title-space) - var(--tracecards-gap)) / 2 *
+    (100cqh - var(--tracecards-title-space) - var(--tracecards-row-gap)) / 2 *
       var(--tracecards-card-ratio),
     (100cqw - 3 * var(--tracecards-gap)) / 4
   );
@@ -84,12 +85,12 @@
   grid-template-columns: repeat(4, var(--tracecards-card-width));
   grid-template-rows: repeat(2, var(--tracecards-card-height));
   justify-content: center;
-  gap: var(--tracecards-gap);
+  gap: var(--tracecards-row-gap) var(--tracecards-gap);
 }
 
 /* When the app has no header to hold the deck's name, it gets a row above the cards. */
 .tracecards-grid.has-title-bar {
-  --tracecards-title-space: calc(var(--tracecards-title-height) + var(--tracecards-gap));
+  --tracecards-title-space: calc(var(--tracecards-title-height) + var(--tracecards-row-gap));
   grid-template-rows: var(--tracecards-title-height) repeat(2, var(--tracecards-card-height));
 }
 

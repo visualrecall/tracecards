@@ -5,6 +5,8 @@
  * --interactive-hover, --interactive-accent-hover and --text-accent-hover, for hovered buttons;
  * --tracecards-web-chevron, a drop-down's chevron (a url());
  * --tracecards-web-warning, a menu's warning items (else --text-error).
+ * --background-modifier-cover and --tracecards-web-card-cover, behind dialogs and the open card
+ *   (else black at 60% and 85%).
  * Like Obsidian, the page should size boxes with their padding (`box-sizing: border-box`).
  */
 
@@ -95,7 +97,7 @@
 .modal-bg {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--background-modifier-cover, rgba(0, 0, 0, 0.6));
 }
 
 .modal-container:is(.tracecards-card-modal, .tracecards-card-form-modal) {
@@ -103,7 +105,7 @@
 }
 
 .modal-container:is(.tracecards-card-modal, .tracecards-card-form-modal) .modal-bg {
-  background: rgba(0, 0, 0, 0.85);
+  background: var(--tracecards-web-card-cover, rgba(0, 0, 0, 0.85));
 }
 
 .modal {

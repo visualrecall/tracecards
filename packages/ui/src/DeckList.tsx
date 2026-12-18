@@ -352,6 +352,8 @@ function DeckList({ decks, selected, onSelect, cardDrop, onDeckDropChange }: Dec
               deck={deck}
               index={index}
               selected={deck.name === selected}
+              // With no deck marked, the first row is where Tab enters the list.
+              tabbable={selected === undefined ? index === 0 : deck.name === selected}
               dropTarget={cardDrop?.zone === "list" && cardDrop.target === deck.name}
               token={token?.name === deck.name ? token.shift : null}
               returned={deck.name === returned}
@@ -391,6 +393,8 @@ interface DeckRowProps {
   deck: Deck;
   index: number;
   selected: boolean;
+  /** Whether Tab reaches this row: the selected deck's, or the first when none is. */
+  tabbable: boolean;
   /** Whether a card dragged from the grid would be dropped on this deck. */
   dropTarget: boolean;
   /** Dragged near a pad: how far the label moves to become the pill. Null otherwise. */
@@ -406,6 +410,7 @@ function DeckRow({
   deck,
   index,
   selected,
+  tabbable,
   dropTarget,
   token,
   returned,
@@ -446,7 +451,7 @@ function DeckRow({
       }
       data-deck={deck.name}
       aria-selected={selected}
-      tabIndex={selected ? 0 : -1}
+      tabIndex={tabbable ? 0 : -1}
       onClick={() => onSelect(deck.name)}
       onContextMenu={(event) => onMenu(deck, event)}
       onAnimationEnd={returned ? onAnimationEnd : undefined}
@@ -469,6 +474,9 @@ interface DeckListPanelProps {
   /** Called as a deck dragged out of the list nears a deck pad, as `DeckList` says. */
   onDeckDropChange?: (drop: DeckDrop | null) => void;
   onSelect: (name: string) => void;
+  /** Whether the app is showing a view that isn't one of these decks, such as cards found or
+      suggested: the list then marks no deck. */
+  otherView?: boolean;
 }
 
 /**
@@ -481,6 +489,7 @@ export function DeckListPanel({
   cardDrop,
   onDeckDropChange,
   onSelect,
+  otherView = false,
 }: DeckListPanelProps) {
   const { folder, vault } = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const selected = useSyncExternalStore(selection.subscribe, selection.getSnapshot);
@@ -491,7 +500,7 @@ export function DeckListPanel({
   return (
     <DeckList
       decks={vault.decks}
-      selected={shownDeck(vault.decks, selected)?.name}
+      selected={otherView ? undefined : shownDeck(vault.decks, selected)?.name}
       onSelect={onSelect}
       cardDrop={drop}
       onDeckDropChange={onDeckDropChange}

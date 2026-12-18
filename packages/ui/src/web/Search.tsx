@@ -196,7 +196,7 @@ function HostIcon({ host, className, icon }: { host: Host; className: string; ic
 }
 
 /** The card's cover in a small 3:2 frame, cropped as the card is, or its title's first letter. */
-function SmallCover({ host, card, title }: { host: Host; card: Card; title: string }) {
+export function SmallCover({ host, card, title }: { host: Host; card: Card; title: string }) {
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const [failed, setFailed] = useState(false);
   const source = coverSource(host, card);
@@ -223,7 +223,7 @@ function SmallCover({ host, card, title }: { host: Host; card: Card; title: stri
 }
 
 /** The text with the matched letters marked, as Obsidian's quick switcher shows them. */
-function Highlighted({ text, matched }: { text: string; matched: number[] }) {
+export function Highlighted({ text, matched }: { text: string; matched: number[] }) {
   if (matched.length === 0) return <>{text}</>;
   const marks = new Set(matched);
   const parts: { text: string; mark: boolean }[] = [];

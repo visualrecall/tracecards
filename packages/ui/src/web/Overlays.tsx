@@ -97,6 +97,16 @@ function OverlayView({ overlay, host, vault }: { overlay: Overlay } & OverlaysPr
   }
 }
 
+/** Whether the page was last used with keys rather than a pointer, so a dialog knows if it was
+    opened from the keyboard. The focused element's `:focus-visible` can't say: after a dialog
+    closed with a key and put the focus back, the browser counts that focus as the keyboard's, and
+    clicking the same element again doesn't change it. */
+let keysLast = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => (keysLast = true), true);
+  window.addEventListener("pointerdown", () => (keysLast = false), true);
+}
+
 /** A modal like Obsidian's: a dimmed background, the box, and a close button. Esc closes it. */
 export function Modal({
   title,
@@ -114,7 +124,7 @@ export function Modal({
     const previous = document.activeElement as HTMLElement | null;
     // Whether what opened it showed the keyboard's focus ring. Opened with the mouse, the focus
     // comes back without one, though the dialog was closed with Enter or Esc.
-    const ring = previous?.matches(":focus-visible") ?? false;
+    const ring = keysLast && (previous?.matches(":focus-visible") ?? false);
     const first = box.current?.querySelector<HTMLElement>(
       "input, textarea, [contenteditable='true'], button.mod-cta",
     );

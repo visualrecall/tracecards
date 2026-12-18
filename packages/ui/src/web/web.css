@@ -256,8 +256,10 @@
   background: transparent;
 }
 
-/* A plain text box set out the same way, for hosts that write a note of their own in one. */
-.tracecards-web-note textarea {
+/* A plain text box set out the same way, for hosts that write a note of their own in one, and
+   the note as text when it can only be read (plainNoteEditor.ts). */
+.tracecards-web-note textarea,
+.tracecards-web-note .tracecards-web-note-text {
   font: inherit;
   color: var(--text-normal);
   padding: 0;
@@ -269,6 +271,18 @@
   background: transparent !important;
   border: 0 !important;
   line-height: 1.6;
+}
+
+.tracecards-web-note .tracecards-web-note-text {
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.tracecards-web-note .tracecards-web-note-text:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-faint);
 }
 
 .tracecards-web-note .tracecards-note-editor.cm-focused {

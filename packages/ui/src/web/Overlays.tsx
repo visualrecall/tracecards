@@ -120,11 +120,15 @@ export function Modal({
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  // What had the focus as the dialog opened, read as it first draws: by the time this effect
+  // runs, what's inside may have taken the focus in effects of its own, such as the card's note.
+  // And whether it showed the keyboard's focus ring. Opened with the mouse, the focus comes back
+  // without one, though the dialog was closed with Enter or Esc.
+  const [{ previous, ring }] = useState(() => {
+    const active = document.activeElement as HTMLElement | null;
+    return { previous: active, ring: keysLast && (active?.matches(":focus-visible") ?? false) };
+  });
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    // Whether what opened it showed the keyboard's focus ring. Opened with the mouse, the focus
-    // comes back without one, though the dialog was closed with Enter or Esc.
-    const ring = keysLast && (previous?.matches(":focus-visible") ?? false);
     const first = box.current?.querySelector<HTMLElement>(
       "input, textarea, [contenteditable='true'], button.mod-cta",
     );
@@ -141,7 +145,7 @@ export function Modal({
       }
       previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [previous, ring]);
   return (
     <div
       className={`modal-container mod-dim ${className}`}

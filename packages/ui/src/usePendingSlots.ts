@@ -16,12 +16,12 @@ interface Plan {
  * has it. Until the saves are done and the decks are in their new slots, the hook shows its own
  * arrangement and plans further moves from the slots it saved. Returns the slots to show, and a
  * function that moves the deck in slot `from` to slot `to` (from 0), sliding the slots between,
- * empty ones too, along by one.
+ * empty ones too, along by one, and whether the hook has nothing of its own to show or save.
  */
 export function usePendingSlots<T extends Deck>(
   slots: readonly (T | undefined)[],
   save: (updates: DeckUpdate[]) => Promise<boolean>,
-): [shown: readonly (T | undefined)[], move: (from: number, to: number) => void] {
+): [shown: readonly (T | undefined)[], move: (from: number, to: number) => void, settled: boolean] {
   const { plan: pending, saving, clear, start } = usePendingSaves<Plan>();
 
   const names = slots.map((deck) => deck?.name ?? null);
@@ -46,7 +46,7 @@ export function usePendingSlots<T extends Deck>(
     start({ order, saved }, () => save(updates));
   };
 
-  return [shown, move];
+  return [shown, move, !pending];
 }
 
 function same(a: readonly (string | null)[], b: readonly (string | null)[]): boolean {

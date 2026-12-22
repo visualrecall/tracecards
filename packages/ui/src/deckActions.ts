@@ -30,6 +30,22 @@ export function padSlots<T extends Deck>(decks: readonly T[]): (T | undefined)[]
   return slots;
 }
 
+/**
+ * The saves that make each deck's `pad` name the slot `padSlots` shows it in: a deck moved to an
+ * empty slot because another named its slot gets that slot, and one left off a full pad gets
+ * none. Without them, such a deck has no slot of its own, and moves to another whenever a deck is
+ * detached or attached.
+ */
+export function padRepairs(decks: readonly Deck[]): DeckUpdate[] {
+  const slots = padSlots(decks);
+  return decks.flatMap((deck) => {
+    if (deck.pad === undefined) return [];
+    const index = slots.indexOf(deck);
+    const pad = index < 0 ? null : index + 1;
+    return pad === deck.pad ? [] : [{ deck, pad }];
+  });
+}
+
 /** The decks on the pad, in slot order. */
 export function padDecks<T extends Deck>(decks: readonly T[]): T[] {
   return padSlots(decks).filter((deck) => deck !== undefined);

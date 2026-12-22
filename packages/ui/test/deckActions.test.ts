@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   offPadDecks,
   padDecks,
+  padRepairs,
   padSlots,
   placeInSlot,
   shownDeck,
@@ -44,6 +45,25 @@ describe("the deck pad", () => {
     const extra = deck("E", 4);
     expect(padDecks([...full, extra])).not.toContain(extra);
     expect(offPadDecks([...full, extra])).toEqual([extra]);
+  });
+
+  it("gives a deck that shares a slot the slot it's shown in, so it stays put", () => {
+    const decks = [deck("A", 5), deck("B", 2), deck("C", 5), deck("D")];
+    const repairs = padRepairs(decks).map(({ deck: item, pad }) => [item.name, pad]);
+    expect(repairs).toEqual([["C", 1]]);
+    const repaired = decks.map((item) => (item.name === "C" ? deck("C", 1) : item));
+    expect(padRepairs(repaired)).toEqual([]);
+    expect(names(padSlots(repaired))).toEqual(names(padSlots(decks)));
+  });
+
+  it("takes a deck that doesn't fit on a full pad off it", () => {
+    const full = Array.from({ length: 8 }, (_, index) => deck(`D${index}`, index + 1));
+    const repairs = padRepairs([...full, deck("E", 4)]);
+    expect(repairs.map(({ deck: item, pad }) => [item.name, pad])).toEqual([["E", null]]);
+  });
+
+  it("has nothing to repair when every deck has its own slot", () => {
+    expect(padRepairs([deck("A", 3), deck("B"), deck("C", 1)])).toEqual([]);
   });
 
   it("leaves the other decks off it", () => {

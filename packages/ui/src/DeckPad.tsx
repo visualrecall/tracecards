@@ -12,7 +12,15 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { deckMenu, fillSlot, offPadDecks, PAD_SLOTS, padSlots, placeInSlot } from "./deckActions";
+import {
+  deckMenu,
+  fillSlot,
+  offPadDecks,
+  PAD_SLOTS,
+  padRepairs,
+  padSlots,
+  placeInSlot,
+} from "./deckActions";
 import { padMoveTarget } from "./deckMode";
 import { type DragEndHandler, PLUGINS, SENSORS, SORT_TRANSITION } from "./dnd";
 import { reorderMove } from "./gridNavigation";
@@ -72,7 +80,10 @@ export function DeckPad({
   const host = useHost();
   const padId = useId();
   const tabs = useRef<HTMLDivElement>(null);
-  const [slots, move] = usePendingSlots(padSlots(decks), (updates) => host.updateDecks(updates));
+  const [slots, move, settled] = usePendingSlots(padSlots(decks), (updates) =>
+    host.updateDecks(updates),
+  );
+  useRepairedSlots(decks, settled && !host.readOnly);
   const emptyLabel = offPadDecks(decks).length > 0 ? "Attach or create a deck" : "New deck";
   // Set when the keyboard moves a deck: React moves its tile, which can lose focus.
   const refocus = useRef(false);
@@ -338,4 +349,24 @@ function DeckTile({
       )}
     </button>
   );
+}
+
+/** How long two decks must keep naming the same slot before one is given its own, so a move
+    whose saves arrive one at a time, as from another device, can finish first. */
+const REPAIR_DELAY_MS = 2000;
+
+/**
+ * Gives a deck that shares its slot with another, as after a sync conflict or an import, the
+ * empty slot the pad shows it in (`padRepairs`), so it stays there when other decks are detached
+ * or attached. Only while `enabled`: not during a move this pad is saving, nor on a read-only pad.
+ */
+function useRepairedSlots(decks: readonly Deck[], enabled: boolean) {
+  const host = useHost();
+  // Any change to the decks starts the wait again.
+  useEffect(() => {
+    const repairs = enabled ? padRepairs(decks) : [];
+    if (repairs.length === 0) return;
+    const timer = window.setTimeout(() => void host.updateDecks(repairs), REPAIR_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [decks, enabled, host]);
 }

@@ -11,6 +11,7 @@ import {
   lockShape,
   overrideEmbed,
 } from "./canvasInternals";
+import { fitExcalidrawFrame } from "./excalidraw";
 import type TracecardsPlugin from "./main";
 import type { VaultStore } from "./store";
 import { screen } from "./screen";
@@ -95,6 +96,8 @@ class CanvasCardEmbed extends Component implements Embed {
     const { host, store } = this.plugin;
     // Nodes made elsewhere, such as by Obsidian's "Add note from vault", are square at first.
     lockShape(this.plugin.app, this.containerEl, CARD_SIZE);
+    // In a drawing, the Excalidraw plugin's frame around the node is square too.
+    fitExcalidrawFrame(this.plugin.app, this.containerEl);
     this.root = createRoot(this.containerEl.createDiv("tracecards-canvas-card"));
     this.root.render(screen(host, <CanvasCard store={store} file={this.file} />));
   }

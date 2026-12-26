@@ -357,6 +357,16 @@ body:not(.is-mobile) .workspace-leaf-content[data-type="tracecards-grid"] > .vie
   --tracecards-card-width: min(100cqw, 100cqh * var(--tracecards-card-ratio));
 }
 
+/*
+ * Excalidraw cuts off what's outside a card, so in a drawing the card's edge is drawn inside it,
+ * over the cover. It shows where the card ends when Excalidraw's own border is transparent.
+ */
+.excalidraw .tracecards-canvas-card .tracecards-card-face {
+  outline: 1px solid color-mix(in srgb, var(--text-normal) 20%, transparent);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
 .tracecards-canvas-card-missing {
   margin: 0;
   padding: var(--size-4-4);

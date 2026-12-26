@@ -83,6 +83,18 @@ function isCanvasNode(value: unknown): value is CanvasNode {
   );
 }
 
+/** The node that shows its file in `contentEl`, and its id, among a canvas's `nodes` by id. */
+export function nodeShowing(
+  nodes: unknown,
+  contentEl: HTMLElement,
+): { id: string; node: unknown } | null {
+  if (!(nodes instanceof Map)) return null;
+  for (const [id, node] of nodes as Map<string, unknown>) {
+    if ((node as { contentEl?: unknown } | null)?.contentEl === contentEl) return { id, node };
+  }
+  return null;
+}
+
 /**
  * Locks the canvas node that shows a file in `contentEl` to the shape of `size`, as Canvas does
  * for an image, so resizing keeps it. A node in another shape, such as a new one from Canvas's
@@ -93,21 +105,18 @@ export function lockShape(app: App, contentEl: HTMLElement, size: CanvasSize): v
   const ratio = size.width / size.height;
   for (const leaf of app.workspace.getLeavesOfType("canvas")) {
     const { canvas } = leaf.view as View & { canvas?: { nodes?: unknown } };
-    if (!(canvas?.nodes instanceof Map)) continue;
-    for (const node of (canvas.nodes as Map<string, unknown>).values()) {
-      // The cheap check first: every card node on a canvas does this as it loads.
-      if ((node as { contentEl?: unknown } | null)?.contentEl !== contentEl) continue;
-      if (!isCanvasNode(node)) return;
-      node.aspectRatio = ratio;
-      // The embed loads while Canvas draws the node, and a resize made then isn't drawn: Canvas
-      // forgets which nodes moved when it finishes drawing. Canvas resizes images after they load.
-      queueMicrotask(() => {
-        if (Math.abs(node.width / node.height - ratio) <= 0.001) return;
-        node.resize(size);
-        node.canvas.overrideHistory();
-      });
-      return;
-    }
+    const node = nodeShowing(canvas?.nodes, contentEl)?.node;
+    if (!node) continue;
+    if (!isCanvasNode(node)) return;
+    node.aspectRatio = ratio;
+    // The embed loads while Canvas draws the node, and a resize made then isn't drawn: Canvas
+    // forgets which nodes moved when it finishes drawing. Canvas resizes images after they load.
+    queueMicrotask(() => {
+      if (Math.abs(node.width / node.height - ratio) <= 0.001) return;
+      node.resize(size);
+      node.canvas.overrideHistory();
+    });
+    return;
   }
 }
 

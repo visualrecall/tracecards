@@ -18,8 +18,9 @@ import {
   TFolder,
   type WorkspaceLeaf,
 } from "obsidian";
-import { registerCanvas } from "./canvas";
+import { canvasInserter, registerCanvas } from "./canvas";
 import { DECKS_VIEW_TYPE, DecksView } from "./DecksView";
+import { drawingInserter } from "./excalidraw";
 import { GRID_VIEW_TYPE, GridView } from "./GridView";
 import { ObsidianHost } from "./host";
 import { registerIcon, setDefaultDeckIcon } from "./icon";
@@ -106,6 +107,16 @@ export default class TracecardsPlugin extends Plugin {
       id: "search-decks",
       name: "Search decks",
       callback: () => this.search("decks"),
+    });
+    this.addCommand({
+      id: "insert-card",
+      name: "Insert card",
+      // Listed only in the tabs that take a card: a canvas or an Excalidraw drawing.
+      checkCallback: (checking) => {
+        const insert = canvasInserter(this.app) ?? drawingInserter(this.app);
+        if (insert && !checking) this.pickCard(insert);
+        return insert !== null;
+      },
     });
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file) => {
@@ -230,8 +241,8 @@ export default class TracecardsPlugin extends Plugin {
   }
 
   /**
-   * Opens card search to choose a card, as a canvas's Tracecards button does, and calls
-   * `onChoose` with its file. "New card" makes one to choose.
+   * Opens card search to choose a card, to insert in a canvas or a drawing, and calls `onChoose`
+   * with its file. "New card" makes one to choose.
    */
   pickCard(onChoose: (file: TFile) => void): void {
     const choose = (path: string) => {

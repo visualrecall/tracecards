@@ -1,6 +1,6 @@
 import { CARD_SIZE } from "@tracecards/ui";
-import type { App, View } from "obsidian";
-import { nodeShowing } from "./canvasInternals";
+import { type App, Notice, type TFile, View } from "obsidian";
+import { type CanvasPoint, nodeShowing } from "./canvasInternals";
 
 // The Excalidraw plugin shows an embedded note with a node of an Obsidian canvas it keeps out of
 // sight, so a card in a drawing shows its face as it does on a canvas. The frame around it is
@@ -27,6 +27,22 @@ interface Frame {
 
 /** The parts of Excalidraw's API, ExcalidrawAutomate, that Tracecards uses. */
 interface ExcalidrawApi {
+  /** Sets how new elements look. */
+  setStyle(style: { strokeColor: string; backgroundColor: string }): void;
+  /** The editor, which knows the stroke colour chosen for new elements. */
+  getExcalidrawAPI(): { getAppState(): { currentItemStrokeColor: string } };
+  /** The middle of what the drawing shows, in its own units. */
+  getViewCenterPosition(): CanvasPoint;
+  /** Makes an element showing the file, which `addElementsToView` adds, and returns its id. */
+  addEmbeddable(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    url: undefined,
+    file: TFile,
+  ): string | null;
+  selectElementsInView(ids: string[]): void;
   getViewElements(): readonly Frame[];
   /** Makes copies to change, which `addElementsToView` puts in place of the originals. */
   copyViewElementsToEAforEditing(elements: readonly Frame[]): void;
@@ -42,6 +58,11 @@ interface ExcalidrawApi {
 }
 
 const API_METHODS = [
+  "setStyle",
+  "getExcalidrawAPI",
+  "getViewCenterPosition",
+  "addEmbeddable",
+  "selectElementsInView",
   "getViewElements",
   "copyViewElementsToEAforEditing",
   "getElement",
@@ -65,6 +86,36 @@ function shapeAsCard(frame: Frame): void {
   frame.x += (frame.width - width) / 2;
   frame.width = width;
   frame.roundness = { type: 3, value: width * CORNER };
+}
+
+/** Inserts a card in the Excalidraw drawing in the active tab, or null when there's none. */
+export function drawingInserter(app: App): ((file: TFile) => void) | null {
+  const view = app.workspace.getActiveViewOfType(View);
+  if (view?.getViewType() !== "excalidraw") return null;
+  return (file) => void insertInMiddle(view, file);
+}
+
+/** Puts a card in the middle of what the drawing shows, selected, as Excalidraw does a file. */
+async function insertInMiddle(drawing: View, file: TFile): Promise<void> {
+  const api = apiFor(drawing);
+  if (!api) {
+    new Notice("Excalidraw needs an update before cards can be inserted.");
+    return;
+  }
+  try {
+    const { x, y } = api.getViewCenterPosition();
+    const { currentItemStrokeColor } = api.getExcalidrawAPI().getAppState();
+    api.setStyle({ strokeColor: currentItemStrokeColor, backgroundColor: "transparent" });
+    const size = NEW_FRAME_SIZE;
+    const id = api.addEmbeddable(x - size / 2, y - size / 2, size, size, undefined, file);
+    const frame = id === null ? undefined : api.getElement(id);
+    if (!frame) return;
+    shapeAsCard(frame);
+    await api.addElementsToView(false, true, true, false, "IMMEDIATELY");
+    api.selectElementsInView([frame.id]);
+  } finally {
+    api.destroy?.();
+  }
 }
 
 /**

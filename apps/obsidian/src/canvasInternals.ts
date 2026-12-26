@@ -18,6 +18,8 @@ export interface CanvasSize {
 export interface Canvas {
   /** The toolbar under the canvas, with the buttons that add cards, notes and media. */
   cardMenuEl: HTMLElement;
+  /** Whether the canvas is locked against changes. */
+  readonly?: boolean;
   /** The middle of what the canvas shows, in canvas coordinates. */
   posCenter(): CanvasPoint;
   deselectAll(): void;

@@ -1,16 +1,9 @@
 import { findCard } from "@tracecards/core";
 import { CARD_SIZE, CardFace, ICONS, useHost } from "@tracecards/ui";
-import { Component, setIcon, setTooltip, type TFile } from "obsidian";
+import { type App, Component, setIcon, setTooltip, type TFile, View } from "obsidian";
 import { useSyncExternalStore } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import {
-  type Canvas,
-  type CanvasPoint,
-  canvasIn,
-  type Embed,
-  lockShape,
-  overrideEmbed,
-} from "./canvasInternals";
+import { type Canvas, canvasIn, type Embed, lockShape, overrideEmbed } from "./canvasInternals";
 import { fitExcalidrawFrame } from "./excalidraw";
 import type TracecardsPlugin from "./main";
 import type { VaultStore } from "./store";
@@ -61,22 +54,25 @@ function addButton(plugin: TracecardsPlugin, canvas: Canvas): void {
   });
   setIcon(button, ICONS.tracecards);
   setTooltip(button, "Drag to add card from Tracecards", { placement: "top" });
-  const add = (pos: CanvasPoint, centred: boolean) =>
-    plugin.pickCard((file) =>
-      canvas.createFileNode({
-        pos,
-        size: CARD_SIZE,
-        position: centred ? "center" : undefined,
-        file,
-      }),
-    );
-  button.addEventListener("click", () => add(canvas.posCenter(), true));
+  button.addEventListener("click", () => plugin.pickCard((file) => insertInMiddle(canvas, file)));
   button.addEventListener("pointerdown", (event) =>
     canvas.dragTempNode(event, CARD_SIZE, (pos) => {
       canvas.deselectAll();
-      add(pos, false);
+      plugin.pickCard((file) => canvas.createFileNode({ pos, size: CARD_SIZE, file }));
     }),
   );
+}
+
+function insertInMiddle(canvas: Canvas, file: TFile): void {
+  canvas.createFileNode({ pos: canvas.posCenter(), size: CARD_SIZE, position: "center", file });
+}
+
+/** Inserts a card in the canvas in the active tab, or null when there's none that can be edited. */
+export function canvasInserter(app: App): ((file: TFile) => void) | null {
+  const view = app.workspace.getActiveViewOfType(View);
+  const canvas = view?.getViewType() === "canvas" ? canvasIn(view) : null;
+  if (!canvas || canvas.readonly) return null;
+  return (file) => insertInMiddle(canvas, file);
 }
 
 /** Shows a card in a canvas node: its face, where Obsidian would show its note. */

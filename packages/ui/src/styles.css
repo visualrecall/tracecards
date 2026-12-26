@@ -578,14 +578,18 @@
   }
 }
 
-/* Cover: a 3:2 frame. The image's position and size come from the crop, set inline. */
+/*
+ * Cover: a 3:2 frame. The image's position and size come from the crop, set inline. Without one,
+ * the frame is told from the text below by a tint of the text's own colour. The theme's hover
+ * tint can be the wrong one: a light drawing in a dark Obsidian gets white on white.
+ */
 
 .tracecards-cover {
   position: relative;
   flex: none;
   overflow: hidden;
   aspect-ratio: 3 / 2;
-  background: var(--background-modifier-hover);
+  background: color-mix(in srgb, var(--text-normal) 8%, transparent);
 }
 
 /* `img` so this beats Obsidian's `.workspace-leaf-content img:not([width])`, which caps images at
